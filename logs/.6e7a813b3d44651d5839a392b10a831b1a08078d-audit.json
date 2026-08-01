@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\D2\\logs\\.6e7a813b3d44651d5839a392b10a831b1a08078d-audit.json",
+    "files": [
+        {
+            "date": 1785134534950,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\D2\\logs\\combined-2026-07-27.log",
+            "hash": "cbe6a625d0d141a9d84ada252713cae1375a3ab53bab8bc59ff026929c4dafa1"
+        }
+    ],
+    "hashType": "sha256"
+}

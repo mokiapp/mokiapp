@@ -1,0 +1,45 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\.23f3e6e84138332f16db4c4a5de96e625d30334e-audit.json",
+    "files": [
+        {
+            "date": 1784965192433,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\error-2026-07-25.log",
+            "hash": "5d60a0ba62353005b76d174e031bd16e3c6349af667d4d661314dbd811f400d8"
+        },
+        {
+            "date": 1785049880432,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\error-2026-07-26.log",
+            "hash": "8ac1478442f2a1266c53081f7527e3d7bf0e7400cc351217f432a2171bf1d45e"
+        },
+        {
+            "date": 1785127857398,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\error-2026-07-27.log",
+            "hash": "45e269092d49354c74c66fe7f7119ab0e56a6650be321e0d1facc9e756c6bc44"
+        },
+        {
+            "date": 1785333532460,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\error-2026-07-29.log",
+            "hash": "4b86ef50277ce2b199c4448b21c32d2fcf0acfd376b025ceb6ac3161fc251614"
+        },
+        {
+            "date": 1785392342825,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\error-2026-07-30.log",
+            "hash": "c614af069d188a97faa4868f5d6718c9d1422782841fb72308f5f8dd645a8afe"
+        },
+        {
+            "date": 1785517709795,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\error-2026-07-31.log",
+            "hash": "3ce57f21550ac918bb0e528e7428b6869cc6a98952d35420f66879fd629d6eba"
+        },
+        {
+            "date": 1785565399870,
+            "name": "C:\\Users\\lenovo\\OneDrive\\Ishchi stol\\byzen.D\\logs\\error-2026-08-01.log",
+            "hash": "fea3d6a129bd034659f9399ea0f08f70e0b80e10414239f7387564c18f47155d"
+        }
+    ],
+    "hashType": "sha256"
+}
