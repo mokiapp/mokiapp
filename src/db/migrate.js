@@ -413,6 +413,7 @@ export async function migrate() {
   } else {
     // Add missing columns to existing deposits table
     const columnsToAdd = [
+      { name: 'user_id', sql: 'ALTER TABLE deposits ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE' },
       { name: 'order_id', sql: 'ALTER TABLE deposits ADD COLUMN order_id VARCHAR(255)' },
       { name: 'unique_amount', sql: 'ALTER TABLE deposits ADD COLUMN unique_amount DECIMAL(15,2)' },
       { name: 'payment_method', sql: 'ALTER TABLE deposits ADD COLUMN payment_method VARCHAR(50) NOT NULL DEFAULT \'manual\'' },
