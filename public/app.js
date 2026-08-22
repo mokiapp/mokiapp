@@ -2073,7 +2073,7 @@ if (errorCloseButton) {
         // Navigate to manual payment view
         setView('manualPayment');
         // Initialize manual payment
-        initManualPayment();
+        initManualPaymentView();
       } else if (method === 'auto') {
         paymentMethodDialog.close();
         document.body.classList.add('auto-payment-active');
@@ -2838,3 +2838,4 @@ document.querySelectorAll('.lang-button').forEach(btn => {
     if (newLang) changeLanguage(newLang);
   });
 });
+
