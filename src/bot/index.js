@@ -797,7 +797,8 @@ async function isAdmin(telegramId) {
 async function ensureAdmin(telegramId) {
   const existing = await db('admins').where({ telegram_id: String(telegramId) }).first();
   if (existing) return existing;
-  const [id] = await db('admins').insert({ telegram_id: String(telegramId), role: 'owner' });
+  const result = await db('admins').insert({ telegram_id: String(telegramId), role: 'owner' }).returning('id');
+  const id = typeof result[0] === 'object' ? result[0].id : result[0];
   return db('admins').where({ id }).first();
 }
 
@@ -808,3 +809,4 @@ function labelForField(field) {
     telegramUsername: 'Telegram username'
   }[field] || field;
 }
+
