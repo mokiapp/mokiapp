@@ -20,13 +20,17 @@ export async function ensureUser(from, startPayload) {
     : null;
 
   const referralCode = nanoid(8).toUpperCase();
-  const [id] = await db('users').insert({
+  
+  // Fix for SQLite vs PostgreSQL returning difference
+  const result = await db('users').insert({
     telegram_id: telegramId,
     username: from.username || null,
     first_name: from.first_name || null,
     referral_code: referralCode,
     referred_by: referrer?.id || null
-  }).returning('*');
+  }).returning('id');
+  
+  const id = typeof result[0] === 'object' ? result[0].id : result[0];
 
   if (referrer) {
     await db('referrals').insert({
@@ -34,7 +38,7 @@ export async function ensureUser(from, startPayload) {
       referred_user_id: id,
       bonus_amount: env.referralBonus,
       status: 'pending'
-    }).returning('*');
+    });
   }
 
   return getUserById(id);
@@ -52,4 +56,3 @@ export async function getReferralStats(userId) {
     earnings
   };
 }
-
