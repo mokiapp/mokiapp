@@ -384,6 +384,7 @@ export async function migrate() {
   if (!(await hasTable('deposits'))) {
     await db.schema.createTable('deposits', (table) => {
       table.increments('id').primary();
+      table.integer('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
       table.string('order_id'); // AutoPayCard order ID
       table.decimal('amount', 15, 2).notNullable();
       table.decimal('unique_amount', 15, 2); // For auto payments
@@ -412,6 +413,7 @@ export async function migrate() {
   } else {
     // Add missing columns to existing deposits table
     const columnsToAdd = [
+      { name: 'user_id', sql: 'ALTER TABLE deposits ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE' },
       { name: 'order_id', sql: 'ALTER TABLE deposits ADD COLUMN order_id VARCHAR(255)' },
       { name: 'unique_amount', sql: 'ALTER TABLE deposits ADD COLUMN unique_amount DECIMAL(15,2)' },
       { name: 'payment_method', sql: 'ALTER TABLE deposits ADD COLUMN payment_method VARCHAR(50) NOT NULL DEFAULT \'manual\'' },
