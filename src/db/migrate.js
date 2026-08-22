@@ -384,6 +384,7 @@ export async function migrate() {
   if (!(await hasTable('deposits'))) {
     await db.schema.createTable('deposits', (table) => {
       table.increments('id').primary();
+      table.integer('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
       table.string('order_id'); // AutoPayCard order ID
       table.decimal('amount', 15, 2).notNullable();
       table.decimal('unique_amount', 15, 2); // For auto payments
