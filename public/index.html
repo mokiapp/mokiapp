@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>byzen</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/app/styles.css?v=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+    <meta name="description" content="ByZen - Telegram Web App for game top-up services">
+  </head>
+  <body>
+    <div id="loadingScreen" class="loading-screen">
+      <div class="loader-container">
+        <img class="loader-animation" src="/uploads/loading-animation.gif?v=2" alt="Loading animation">
+        <div class="loader-progress">
+          <div class="loader-progress-bar">
+            <div class="loader-progress-fill" id="loaderProgressFill"></div>
+          </div>
+          <div class="loader-progress-text"><span id="loaderProgressText">0</span>%</div>
+        </div>
+        <p class="loader-text" data-i18n="loading">Sabr...</p>
+      </div>
+    </div>
+    <div id="pullRefresh" class="pull-refresh" data-i18n="refreshing">Yangilanmoqda...</div>
+
+    <main class="app-shell">
+      <!-- Referral screen -->
+      <section id="referralScreen" class="screen hidden">
+        <header class="screen-header">
+          <button id="backFromReferral" class="back-button">←</button>
+          <h2>Referral tizimi</h2>
+        </header>
+        <div class="referral-container">
+
+          <!-- Hero Banner -->
+          <div class="ref-hero">
+            <div class="ref-hero-bg"></div>
+            <div class="ref-hero-content">
+              <div class="ref-hero-icon">🎁</div>
+              <div class="ref-hero-text">
+                <h3>Do'stlarni taklif qiling</h3>
+                <p>Har bir taklif uchun <strong>1,000 so'm</strong> bonus</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="ref-stats-row">
+            <div class="ref-stat-card">
+              <span class="ref-stat-icon">👥</span>
+              <span class="ref-stat-value" id="referralCount">—</span>
+              <span class="ref-stat-label">Takliflar</span>
+            </div>
+            <div class="ref-stat-card ref-stat-accent">
+              <span class="ref-stat-icon">💰</span>
+              <span class="ref-stat-value" id="referralBonus">—</span>
+              <span class="ref-stat-label">Bonus (so'm)</span>
+            </div>
+          </div>
+
+          <!-- Referral Code -->
+          <div class="ref-code-card">
+            <label class="ref-code-label">Sizning referral kodingiz</label>
+            <div class="ref-code-box">
+              <span id="referralCodeDisplay" class="ref-code-text">Yuklanmoqda...</span>
+              <button id="copyReferralCodeBtn" class="ref-copy-btn" aria-label="Nusxalash">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copyBtnText">Nusxa</span>
+              </button>
+            </div>
+            <button id="shareReferralBtn" class="ref-share-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              Telegram orqali ulashish
+            </button>
+          </div>
+
+
+          <!-- History -->
+          <div class="ref-history-card">
+            <label class="ref-code-label">So'nggi takliflar</label>
+            <div id="referralHistoryList" class="ref-history-list">
+              <div class="ref-history-empty">
+                <span>👥</span>
+                <p>Hali takliflar yo'q</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="view active" id="homeView">
+        <div class="home-profile-header">
+          <div class="home-profile-avatar">
+            <img id="homeProfilePhoto" src="" alt="Profile" loading="lazy" />
+            <div class="home-avatar-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+          </div>
+          <div class="home-profile-info">
+            <h3 id="homeDisplayName">-</h3>
+            <p id="homeUsername">@-</p>
+          </div>
+        </div>
+
+        <div class="home-balance-card">
+          <div class="home-balance-amount">
+            <span id="homeBalance">0</span>
+            <span class="home-balance-currency">so'm</span>
+          </div>
+        </div>
+
+        <div class="home-action-buttons">
+          <button id="homeDepositOpen" class="home-action-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5"></path>
+              <path d="M5 12l7-7 7 7"></path>
+            </svg>
+            <span>Hisobni to'ldirish</span>
+          </button>
+          <button id="homePromoOpen" class="home-action-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6"></path>
+              <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4H4V8z"></path>
+              <path d="M12 4v4"></path>
+            </svg>
+            <span>Bonus kodlar</span>
+          </button>
+          <button id="homeReferralOpen" class="home-action-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Referral</span>
+          </button>
+          <button id="homeSupportOpen" class="home-action-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8.9L21 3l-1.9 5.7a8.38 8.38 0 0 1 .9 3.8z"></path>
+            </svg>
+            <span>Qo'llab-quvvatlash</span>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="popular">O'yinlar</h2>
+            <p data-i18n="popularHint">Kerakli xizmatni tanlang, keyin paketni ko'rasiz.</p>
+          </div>
+        </div>
+        <div class="category-grid" id="homeCategories"></div>
+      </section>
+
+      <section class="view" id="catalogView">
+        <div class="section-head">
+          <button id="backToCategories" class="text-button" data-i18n="back">← Orqaga</button>
+          <div>
+            <h2 id="catalogTitle">Katalog</h2>
+            <p id="catalogHint">Paketlarni tanlang</p>
+          </div>
+        </div>
+        <section id="catalogTargetCheckPanel" class="check-panel">
+          <div class="check-heading">
+            <div>
+              <strong id="catalogCheckTitle">ID check</strong>
+              <p id="catalogCheckHint">ID kiriting va tekshiring.</p>
+            </div>
+            <span id="catalogCheckBadge" class="check-badge hidden"></span>
+          </div>
+          <div class="check-fields">
+            <label id="catalogCheckPlayerField">
+              <span id="catalogCheckPlayerLabel">Player/User ID</span>
+              <input id="catalogCheckPlayerId" autocomplete="off" />
+            </label>
+            <label id="catalogCheckServerField">
+              <span>Server ID</span>
+              <input id="catalogCheckServerId" autocomplete="off" />
+            </label>
+            <button id="checkTarget" class="primary" type="button" data-i18n="check">Tekshirish</button>
+          </div>
+          <p id="catalogCheckResult" class="check-result"></p>
+          <article id="catalogVerifiedPlayerCard" class="verified-card hidden">
+            <div class="verified-icon">✓</div>
+            <div class="verified-body">
+              <strong id="catalogVerifiedDisplayName">—</strong>
+              <p id="catalogVerifiedIdLine">—</p>
+            </div>
+            <button type="button" id="catalogChangePlayerId" class="text-button" data-i18n="changeId">O'zgartirish</button>
+          </article>
+        </section>
+        <div id="catalogMlbbMarketTabs" class="market-tabs hidden"></div>
+        <div class="product-grid" id="catalogProducts"></div>
+      </section>
+
+      <section class="view" id="gameView">
+        <!-- Premium Header -->
+        <header class="game-header">
+          <button class="header-icon" id="backToHome">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"></path>
+              <path d="M12 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+        </header>
+
+        <!-- Game Card -->
+        <div class="game-card">
+          <div class="game-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+          </div>
+          <div class="game-info">
+            <h2 id="gameTitle">MOBILE LEGENDS</h2>
+            <p id="gameHint">0 paket</p>
+            <div class="game-currency">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L9.19 8.63L2 9.24L7.46 13.11L5.82 20L12 16.18L18.18 20L16.54 13.11L22 9.24L14.81 8.63L12 2Z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- ID Check Form (Dynamic) -->
+        <div id="idCheckContainer" class="id-check-card">
+          <!-- Form will be dynamically generated based on game type -->
+        </div>
+
+        <!-- Region Selector -->
+        <div class="region-section">
+          <h3 class="section-title">MAHSULOTNI TANLANG</h3>
+          <div id="gameMlbbMarketTabs" class="region-chips hidden"></div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="product-grid" id="gameProducts"></div>
+
+        <!-- Buy Button -->
+        <div class="buy-button-container">
+          <button id="buyButton" class="buy-button" disabled>
+            Sotib olish
+          </button>
+        </div>
+      </section>
+
+      <section class="view" id="balanceView">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="balance">Balans</h2>
+            <p data-i18n="balanceHint">Hisobingiz va depozit tarixi.</p>
+          </div>
+        </div>
+        <div class="balance-card">
+          <div class="balance-amount">
+            <span id="balanceAmount">0</span>
+            <span class="balance-currency">so'm</span>
+          </div>
+          <button id="balanceDepositOpen" class="primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5"></path>
+              <path d="M5 12l7-7 7 7"></path>
+            </svg>
+            <span data-i18n="deposit">Depozit</span>
+          </button>
+        </div>
+        <div class="section-head">
+          <div>
+            <h3>Depozit tarixi</h3>
+          </div>
+        </div>
+        <div id="balanceTransactions" class="history"></div>
+      </section>
+
+      <section class="view" id="manualPaymentView">
+        <div class="section-head">
+          <div>
+            <h2>Manual to'lov</h2>
+            <p>Kartani tanlang va to'lov qiling</p>
+          </div>
+          <button id="manualPaymentBack" class="text-button">Bekor qilish</button>
+        </div>
+
+        <!-- Progress steps: 1-2-3 -->
+        <div class="manual-payment-progress" id="manualPaymentProgress">
+          <div class="mp-progress-step active" data-step="1">
+            <span class="mp-progress-dot">1</span>
+            <span class="mp-progress-label">Karta</span>
+          </div>
+          <div class="mp-progress-line"></div>
+          <div class="mp-progress-step" data-step="2">
+            <span class="mp-progress-dot">2</span>
+            <span class="mp-progress-label">Summa</span>
+          </div>
+          <div class="mp-progress-line"></div>
+          <div class="mp-progress-step" data-step="3">
+            <span class="mp-progress-dot">3</span>
+            <span class="mp-progress-label">Chek</span>
+          </div>
+        </div>
+
+        <!-- Step 1: Card Selection -->
+        <div id="manualPaymentStep1" class="manual-payment-step">
+          <div class="manual-payment-hint">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span>To'lovdan so'ng chekni saqlab qo'ying — 3-bosqichda kerak bo'ladi.</span>
+          </div>
+          <div id="manualPaymentCards" class="payment-cards-list"></div>
+        </div>
+
+        <!-- Step 2: Amount Input -->
+        <div id="manualPaymentStep2" class="manual-payment-step hidden">
+          <div class="selected-payment-card" id="selectedPaymentCard"></div>
+          <div class="form-group">
+            <label>To'lov summasi</label>
+            <div class="amount-input-container">
+              <input type="tel" id="manualPaymentAmount" class="amount-input" placeholder="0" inputmode="numeric" />
+              <span class="currency-label">UZS</span>
+            </div>
+            <div id="manualPaymentAmountError" class="error-message"></div>
+          </div>
+          <div class="quick-amounts" id="quickAmounts"></div>
+          <div class="manual-payment-actions">
+            <button id="manualPaymentBackToStep1" class="secondary">Orqaga</button>
+            <button id="manualPaymentToStep3" class="primary" disabled>Davom etish</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Receipt Upload -->
+        <div id="manualPaymentStep3" class="manual-payment-step hidden">
+          <div class="payment-summary">
+            <div class="summary-row">
+              <span>Karta:</span>
+              <strong id="summaryCard">—</strong>
+            </div>
+            <div class="summary-row">
+              <span>Summa:</span>
+              <strong id="summaryAmount">—</strong>
+            </div>
+          </div>
+          <div class="upload-section">
+            <input type="file" id="manualPaymentReceipt" accept="image/*" capture="environment" hidden />
+            <div id="uploadPlaceholder" class="upload-placeholder">
+              <div class="upload-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4M12 4L7 9M12 4l5 5"></path>
+                  <path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"></path>
+                </svg>
+              </div>
+              <p>Chekni yuklash</p>
+              <small>Rasm tanlang yoki suratga oling</small>
+            </div>
+            <div id="uploadPreview" class="upload-preview hidden">
+              <img id="receiptPreview" src="" alt="Chek" />
+              <div id="uploadFileChip" class="upload-file-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+                <span id="uploadFileChipText"></span>
+              </div>
+              <button id="removeReceipt" class="remove-receipt-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="manual-payment-review-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <p>Chekda summa va vaqt aniq ko'rinishiga ishonch hosil qiling — bu tekshiruvni tezlashtiradi.</p>
+          </div>
+          <div class="manual-payment-actions">
+            <button id="manualPaymentBackToStep2" class="secondary">Orqaga</button>
+            <button id="manualPaymentSubmit" class="primary" disabled>
+              <span>Yuborish</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Success State -->
+        <div id="manualPaymentSuccess" class="manual-payment-step hidden">
+          <div class="success-fullscreen">
+            <div class="success-animation">
+              <div class="confetti-container" id="confettiContainer"></div>
+              <div class="success-ripple"></div>
+              <div class="success-ripple success-ripple-2"></div>
+              <div class="success-circle">
+                <div class="success-checkmark">
+                  <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="success-check-bg" d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline class="success-check-mark" points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="success-content">
+              <h2 class="success-title">So'rov yuborildi!</h2>
+              <p class="success-message">To'lovingiz admin tomonidan ko'rib chiqilmoqda</p>
+              <div class="success-time">
+                <div class="time-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </div>
+                <div class="time-text">
+                  <span class="time-label">Kutilayotgan vaqt</span>
+                  <span class="time-value">5-15 daqiqa</span>
+                </div>
+              </div>
+              <div class="success-status">
+                <div class="status-dot"></div>
+                <span>Ko'rib chiqilmoqda</span>
+              </div>
+            </div>
+            <button id="manualPaymentBackToHome" class="success-home-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              Bosh sahifaga qaytish
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="autoPaymentView">
+        <div class="section-head">
+          <div>
+            <h2>Auto to'lov</h2>
+            <p id="autoPaymentSubtitle">Summani kiriting</p>
+          </div>
+          <button id="autoPaymentBack" class="text-button">Bekor qilish</button>
+        </div>
+
+        <div class="ap-progress" id="autoPaymentProgress">
+          <div class="ap-progress-step active" data-step="1">
+            <span class="ap-progress-dot">1</span>
+            <span class="ap-progress-label">Summa</span>
+          </div>
+          <div class="ap-progress-line"></div>
+          <div class="ap-progress-step" data-step="2">
+            <span class="ap-progress-dot">2</span>
+            <span class="ap-progress-label">Karta</span>
+          </div>
+          <div class="ap-progress-line"></div>
+          <div class="ap-progress-step" data-step="3">
+            <span class="ap-progress-dot">3</span>
+            <span class="ap-progress-label">To'lov</span>
+          </div>
+        </div>
+
+        <div id="autoPaymentStepAmount" class="ap-step">
+          <label class="ap-label" for="autoPaymentAmount">Qancha to'ldirmoqchisiz?</label>
+          <div class="ap-amount-input-wrap">
+            <input type="number" id="autoPaymentAmount" class="ap-amount-input" min="1000" step="1" placeholder="50000" inputmode="numeric" />
+            <span class="ap-amount-suffix">so'm</span>
+          </div>
+          <p class="ap-error" id="autoPaymentAmountError"></p>
+
+          <div class="ap-chips" id="autoPaymentChips">
+            <button type="button" class="ap-chip" data-val="50000">50k</button>
+            <button type="button" class="ap-chip" data-val="100000">100k</button>
+            <button type="button" class="ap-chip" data-val="200000">200k</button>
+            <button type="button" class="ap-chip" data-val="500000">500k</button>
+          </div>
+
+          <button type="button" class="primary ap-continue" id="autoPaymentNextToCard">Davom etish</button>
+        </div>
+
+        <div id="autoPaymentStepCard" class="ap-step hidden">
+          <div class="ap-summary-row">
+            <span class="ap-summary-label">To'lov summasi</span>
+            <span class="ap-summary-value" id="autoPaymentAmountSummary">-</span>
+            <button type="button" class="ap-summary-edit" id="autoPaymentEditAmount">O'zgartirish</button>
+          </div>
+
+          <label class="ap-label">Qaysi kartaga o'tkazasiz?</label>
+          <div id="autoPaymentCardsList" class="ap-cards-list">
+            <div class="ap-cards-loading">Kartalar yuklanmoqda...</div>
+          </div>
+
+          <button type="button" class="primary ap-continue" id="autoPaymentCreate" disabled>Kartani tanlang</button>
+        </div>
+
+        <div id="autoPaymentStepPay" class="ap-step hidden">
+          <div class="ap-card">
+            <div class="ap-card-label">Aynan shu summani o'tkazing</div>
+            <div class="ap-card-amount" id="autoPaymentUniqueAmount">-</div>
+            <div class="ap-card-number-row">
+              <span id="autoPaymentCardNumber">-</span>
+              <button type="button" class="ap-copy-btn" id="autoPaymentCopyCard" aria-label="Karta raqamini nusxalash">Nusxalash</button>
+            </div>
+          </div>
+
+          <div class="ap-warning">
+            <span class="ap-warning-text">Boshqa summa yubormang — tizim faqat ko'rsatilgan summani aniqlaydi</span>
+          </div>
+
+          <div class="ap-status-row">
+            <span class="ap-status-dot" id="autoPaymentStatusDot"></span>
+            <span class="ap-status-text" id="autoPaymentStatus">Kutilmoqda</span>
+          </div>
+          <div class="ap-timer" id="autoPaymentTimer">05:00</div>
+
+          <button type="button" class="ghost ap-cancel" id="autoPaymentCancelWaiting">Bekor qilish</button>
+        </div>
+
+        <div id="autoPaymentStepPaid" class="ap-step hidden">
+          <div class="ap-success-icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="ap-success-title">Balans to'ldirildi</div>
+          <div class="ap-success-sub" id="autoPaymentPaidAmount">-</div>
+          <button type="button" class="primary ap-continue" id="autoPaymentDone">Tayyor</button>
+        </div>
+      </section>
+
+      <section class="view" id="ordersView">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="orders">Tarix</h2>
+            <p data-i18n="ordersHint">Oxirgi buyurtmalar holati.</p>
+          </div>
+        </div>
+        <nav class="history-tabs">
+          <button type="button" class="history-tab active" data-history-filter="all" data-i18n="historyAll">Barchasi</button>
+          <button type="button" class="history-tab" data-history-filter="payments" data-i18n="historyPayments">To'lovlar</button>
+          <button type="button" class="history-tab" data-history-filter="topups" data-i18n="historyTopups">Top-uplar</button>
+          <button type="button" class="history-tab" data-history-filter="rejected" data-i18n="historyRejected">Rad etilgan</button>
+                   <button type="button" class="history-tab" data-history-filter="completed" data-i18n="historyCompleted">Tugatilgan</button>
+          <button type="button" class="history-tab" data-history-filter="pending" data-i18n="historyPending">Kutilmoqda</button>
+          <button type="button" class="history-tab" data-history-filter="bonuses" data-i18n="historyBonuses">Bonuslar</button>
+        </nav>
+        <div id="orders" class="history"></div>
+      </section>
+
+      <section class="view" id="adminView">
+        <!-- Admin Header -->
+        <div class="admin-header">
+          <div class="admin-header-left">
+            <div class="admin-header-icon">⚙️</div>
+            <div>
+              <h2 class="admin-header-title">Admin Panel</h2>
+              <p class="admin-header-sub">Boshqaruv markazi</p>
+            </div>
+          </div>
+          <button id="adminBack" type="button" class="admin-back-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+            Orqaga
+          </button>
+        </div>
+
+        <!-- Admin Tab Bar -->
+        <div class="admin-tabbar-wrap">
+          <div class="admin-tabbar" id="adminTabBar">
+            <button class="admin-tab-btn active" data-tab="analytics">📊 Analytics</button>
+            <button class="admin-tab-btn" data-tab="deposits">💰 Depozitlar</button>
+            <button class="admin-tab-btn" data-tab="orders">📦 Buyurtmalar</button>
+            <button class="admin-tab-btn" data-tab="users">👥 Foydalanuvchilar</button>
+            <button class="admin-tab-btn" data-tab="products">🎮 Mahsulotlar</button>
+            <button class="admin-tab-btn" data-tab="categories">📂 Kategoriyalar</button>
+            <button class="admin-tab-btn" data-tab="payment-methods">💳 To'lov usullari</button>
+            <button class="admin-tab-btn" data-tab="promos">🎁 Promo</button>
+            <button class="admin-tab-btn" data-tab="broadcast">📢 Xabar</button>
+            <button class="admin-tab-btn" data-tab="stats">📈 Statistika</button>
+            <button class="admin-tab-btn" data-tab="admins">🛡️ Adminlar</button>
+            <button class="admin-tab-btn" data-tab="settings">⚙️ Sozlamalar</button>
+            <button class="admin-tab-btn" data-tab="logs">📋 Loglar</button>
+            <button class="admin-tab-btn" data-tab="export">📤 Eksport</button>
+          </div>
+        </div>
+
+        <!-- Admin Content -->
+        <div id="adminContent" class="admin-content"></div>
+      </section>
+
+      <section class="view" id="profileView">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            <img id="profilePhoto" src="" alt="Profile" loading="lazy" />
+            <div class="avatar-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+          </div>
+          <div class="profile-info">
+            <h3 id="profileDisplayName">-</h3>
+            <p id="profileUsername">@-</p>
+          </div>
+        </div>
+
+        <div class="settings-list">
+          <article class="info-row">
+            <span>Telegram ID</span>
+            <strong id="profileTelegramId">-</strong>
+          </article>
+          <article class="info-row">
+            <span>Ro'yxatdan o'tgan sana</span>
+            <strong id="profileJoinedDate">-</strong>
+          </article>
+          <article class="language-card">
+            <div>
+              <strong data-i18n="language">Til</strong>
+              <p data-i18n="languageHint">Interfeys tilini tanlang.</p>
+            </div>
+            <div class="language-switch">
+              <button class="lang-button active" data-lang="uz">UZ</button>
+              <button class="lang-button" data-lang="ru">RU</button>
+              <button class="lang-button" data-lang="en">EN</button>
+            </div>
+          </article>
+          <article class="language-card">
+            <div>
+              <strong>Mavzu</strong>
+              <p>Qorong'u yoki yorqin rejim</p>
+            </div>
+            <button id="themeToggle" class="theme-switch" aria-label="Toggle theme">
+              <span class="icon-moon">🌙</span>
+              <span class="icon-sun">☀️</span>
+            </button>
+          </article>
+          <article id="adminPanelCard" class="admin-card hidden">
+            <div>
+              <strong data-i18n="adminPanel">Admin panel</strong>
+            </div>
+            <button id="adminOpen" class="primary" data-i18n="open">Ochish</button>
+          </article>
+        </div>
+      </section>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-view="home" data-i18n="home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto 2px;">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          Asosiy
+        </button>
+        <button class="nav-item" data-view="balance" data-i18n="balance">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto 2px;">
+            <path d="M12 1v22"></path>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          Balans
+        </button>
+        <button class="nav-item" data-view="orders" data-i18n="orders">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto 2px;">
+            <path d="M9 12h6"></path>
+            <path d="M12 9v6"></path>
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+          Tarix
+        </button>
+        <button class="nav-item" data-view="profile" data-i18n="profile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto 2px;">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          Profil
+        </button>
+      </nav>
+    </main>
+
+    
+
+    <dialog id="confirmPurchaseDialog">
+      <form method="dialog" class="dialog-body">
+        <h2 data-i18n="confirmPurchase">Tasdiqlash</h2>
+        <p id="confirmPurchaseDetails"></p>
+        
+        <div style="margin: 12px 0;">
+          <label style="display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--text-secondary);">
+            Promo kod (ixtiyoriy)
+            <div style="display:flex; gap:8px;">
+              <input id="orderPromoInput" placeholder="Kodni kiriting..." style="flex:1;" autocomplete="off" />
+              <button type="button" id="applyOrderPromoBtn" class="secondary small">Qo'llash</button>
+            </div>
+          </label>
+          <p id="orderPromoMessage" style="font-size:12px; margin-top:4px; display:none;"></p>
+        </div>
+
+        <menu>
+          <button value="cancel" class="ghost" data-i18n="cancel">Bekor qilish</button>
+          <button id="confirmPurchaseBtn" value="default" class="primary" data-i18n="confirm">Tasdiqlash</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="promoDialog">
+      <form method="dialog" class="dialog-body">
+        <h2 data-i18n="promo">Promo</h2>
+        <input id="promoCode" placeholder="PROMO2026" autocomplete="off" />
+        <menu>
+          <button value="cancel" class="ghost" data-i18n="cancel">Bekor qilish</button>
+          <button id="redeemPromo" value="default" class="primary" data-i18n="redeem">Ishlatish</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <!-- Success Overlay -->
+    <div id="successOverlay" class="success-overlay" style="display: none;">
+      <div class="success-card">
+        <div class="success-icon-circle">✓</div>
+        <h2 class="success-title">Buyurtma muvaffaqiyatli!</h2>
+        <p class="success-message">Sizning buyurtmangiz qabul qilindi va tez orada bajariladi.</p>
+        <div class="success-details">
+          <div class="success-detail-row">
+            <span class="success-detail-label">Buyurtma ID:</span>
+            <span class="success-detail-value" id="successOrderId">—</span>
+          </div>
+          <div class="success-detail-row">
+            <span class="success-detail-label">Mahsulot:</span>
+            <span class="success-detail-value" id="successProduct">—</span>
+          </div>
+          <div class="success-detail-row">
+            <span class="success-detail-label">Narx:</span>
+            <span class="success-detail-value" id="successPrice">—</span>
+          </div>
+        </div>
+        <button class="success-button" id="successCloseButton">Davom etish</button>
+      </div>
+    </div>
+
+    <!-- Error Overlay -->
+    <div id="errorOverlay" class="error-overlay" style="display: none;">
+      <div class="error-card">
+        <div class="error-icon-circle">✕</div>
+        <h2 class="error-title">Xatolik yuz berdi</h2>
+        <p class="error-message" id="errorMessage">Noma'lum xatolik yuz berdi. Iltimos, keyinroq urinib ko'ring.</p>
+        <div class="error-code" id="errorCode" style="display: none;">ERROR</div>
+        <button class="error-button" id="errorRetryButton">Qayta urinish</button>
+        <button class="error-button secondary" id="errorCloseButton">Yopish</button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Payment Method Selection Dialog -->
+    <dialog id="paymentMethodDialog">
+      <form method="dialog" class="dialog-body payment-method-dialog">
+        <h2>To'lov usulini tanlang</h2>
+        <div class="payment-method-options">
+          <button type="button" class="payment-method-card" data-method="manual">
+            <div class="payment-method-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="payment-method-content">
+              <strong>Manual to'lov</strong>
+              <small>Admin orqali tasdiqlash</small>
+            </div>
+          </button>
+          <button type="button" class="payment-method-card" data-method="auto">
+            <div class="payment-method-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20"></path>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+            <div class="payment-method-content">
+              <strong>Auto to'lov</strong>
+              <small>Avto tasdiqlash</small>
+            </div>
+          </button>
+        </div>
+        <menu>
+          <button value="cancel" class="ghost" data-i18n="cancel">Bekor qilish</button>
+        </menu>
+      </form>
+    </dialog>
+
+
+    <!-- Confirmation Modal -->
+    
+
+    <!-- Success Modal -->
+    
+
+    <!-- Error Modal -->
+    
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+      <div class="loading-content">
+        <div class="spinner large"></div>
+        <p class="loading-text" id="loadingText">Yuklanmoqda...</p>
+      </div>
+    </div>
+
+    <script src="/app/app.js" type="module"></script>
+    <script src="/app/manual-payment-new.js" type="module"></script>
+  </body>
+</html>

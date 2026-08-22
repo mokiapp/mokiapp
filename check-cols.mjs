@@ -1,0 +1,1 @@
+import knex from 'knex'; const db = knex({ client: 'pg', connection: 'postgres://byzen_user:byzen_pass_123!@localhost:5432/byzen_db' }); const info = await db('transactions').columnInfo(); console.log('COLUMNS:', Object.keys(info)); await db.destroy();

@@ -1,0 +1,1 @@
+import { db } from './src/db/connection.js'; async function clean() { try { await db.raw('DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO byzen_user; GRANT ALL ON SCHEMA public TO public;'); console.log('Cleaned'); } catch(e) { console.error(e); } finally { process.exit(); } } clean();
