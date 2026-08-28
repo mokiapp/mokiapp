@@ -148,9 +148,10 @@ export default function manualPaymentRouter(bot) {
       res.json({ success: true, depositId });
     } catch (err) {
       console.error('Manual payment xatoligi:', err);
-      res.status(500).json({ error: "Server xatoligi, keyinroq urinib ko'ring" });
+      res.status(500).json({ error: "Xato: " + (err.message || err.toString()) });
     }
   });
 
   return router;
 }
+
