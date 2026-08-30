@@ -143,7 +143,7 @@ let categories = [];
 // Fetch categories from API
 async function fetchCategories() {
   try {
-    const response = await api('/categories');
+    const response = await api('/categories?v=' + Date.now());
     if (response && response.length > 0) {
       categories = response.map(cat => ({
         id: cat.id,
@@ -821,7 +821,7 @@ function getCategoryIcon(categoryId, imageUrl = null) {
   if (imageUrl) {
     if (imageUrl.startsWith('/')) {
       // Local image
-      return `<img src="${imageUrl}" alt="${categoryId}" class="category-icon-img" />`;
+      return `<img src="${imageUrl}?v=10" alt="${categoryId}" class="category-icon-img" />`;
     } else {
       // External image, use proxy
       const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(imageUrl)}`;
