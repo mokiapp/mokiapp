@@ -97,11 +97,11 @@ export function requirePermission(permission) {
 }
 
 export function verifyTelegramInitData(initData) {
-  if (!initData) return null;
+  if (!initData) return { error: 'No initData' };
 
   const params = new URLSearchParams(initData);
   const hash = params.get('hash');
-  if (!hash) return null;
+  if (!hash) return { error: 'No hash' };
   params.delete('hash');
 
   const dataCheckString = [...params.entries()]
@@ -111,14 +111,14 @@ export function verifyTelegramInitData(initData) {
 
   const secretKey = crypto.createHmac('sha256', 'WebAppData').update(env.botToken).digest();
   const calculated = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
-  if (!crypto.timingSafeEqual(Buffer.from(calculated), Buffer.from(hash))) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(calculated), Buffer.from(hash))) return { error: 'Hash mismatch: calc=' + calculated + ' hash=' + hash };
 
   const authDate = parseInt(params.get('auth_date') || '0', 10);
   const now = Math.floor(Date.now() / 1000);
   
   // Reject if older than 24 hours (86400 seconds)
   if (now - authDate > 86400) {
-    return null;
+    return { error: 'Auth date expired' };
   }
 
   const userRaw = params.get('user');

@@ -65,7 +65,7 @@ export function createApiRouter(bot, upload) {
           const initData = req.header('x-telegram-init-data') || req.query.initData;
           if (initData) {
             const parsed = verifyTelegramInitData(initData);
-            if (parsed && parsed.user) {
+            if (parsed && !parsed.error && parsed.user) {
               const tgId = String(parsed.user.id);
               if (isConfiguredAdmin(tgId)) {
                 isMaintenance = false;
@@ -87,7 +87,7 @@ export function createApiRouter(bot, upload) {
         const parsed = initData ? verifyTelegramInitData(initData) : null;
         debugInfo = {
            hasInitData: !!initData,
-           parsedValid: !!parsed,
+           parsedValid: !!parsed, parsedError: parsed?.error,
            tgId: parsed?.user?.id,
            isConfig: parsed ? isConfiguredAdmin(String(parsed.user.id)) : false
         };
