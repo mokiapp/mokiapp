@@ -88,8 +88,8 @@ export function createApiRouter(bot, upload) {
         debugInfo = {
            hasInitData: !!initData,
            parsedValid: !!parsed, parsedError: parsed?.error,
-           tgId: parsed?.user?.id,
-           isConfig: parsed ? isConfiguredAdmin(String(parsed.user.id)) : false
+           tgId: parsed && parsed.user ? parsed.user.id : null,
+           isConfig: (parsed && parsed.user && parsed.user.id) ? isConfiguredAdmin(String(parsed.user.id)) : false
         };
       } catch(e) { debugInfo = e.message; }
       res.json({ value: isMaintenance ? 'true' : 'false', debug: debugInfo });
