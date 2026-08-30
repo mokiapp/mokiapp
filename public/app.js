@@ -1342,7 +1342,7 @@ async function loadOrders() {
     }
 
     // Only show the 5 most recent history items
-    filtered = filtered.slice(0, 50);
+    filtered = filtered.slice(0, 5);
 
     if (filtered.length === 0) {
       ordersEl.innerHTML = `<div class="history-empty-state">
@@ -2838,4 +2838,5 @@ document.querySelectorAll('.lang-button').forEach(btn => {
     if (newLang) changeLanguage(newLang);
   });
 });
+
 
