@@ -59,3 +59,14 @@ async function shutdown(signal) {
 
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));
+// Enable graceful stop
+const stop = () => {
+  console.log('Shutting down gracefully...');
+  if (typeof syncTimer !== 'undefined') clearInterval(syncTimer);
+  server.close();
+  bot.stop('SIGINT');
+  closeDb().finally(() => process.exit(0));
+};
+
+process.once('SIGINT', stop);
+process.once('SIGTERM', stop);
