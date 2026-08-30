@@ -529,7 +529,7 @@ function setView(view) {
     if (typeof renderBalance === "function") renderBalance();
   }
   
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo(0, 0); document.body.scrollTop = 0; document.documentElement.scrollTop = 0;
 
   if (view === "home") {
     if (typeof selectedCategory !== "undefined") {
@@ -2855,6 +2855,10 @@ function handleAutoPaymentExpired() {
   stopAutoPaymentPolling();
   els.statusDot.className = 'ap-status-dot expired';
   els.statusEl.textContent = 'Muddati o\'tdi. Iltimos qayta urinib ko\'ring.';
+}
+
+if (typeof tg !== 'undefined' && tg?.expand) {
+  tg.expand();
 }
 if (tg?.initData) { document.body.classList.add('tg-webapp-active'); }
 if (tg?.BackButton) {

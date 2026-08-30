@@ -26,6 +26,10 @@ export function adminMenu(webAppUrl) {
     { text: '⚙️ Start rasmi', callback_data: 'admin:start_config' }
   ]);
 
+  rows.push([
+    { text: '📝 Start matni', callback_data: 'admin:start_text' }
+  ]);
+
   rows.push([{ text: '❌ Yopish', callback_data: 'admin:close' }]);
 
   return Markup.inlineKeyboard(rows);

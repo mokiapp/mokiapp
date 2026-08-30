@@ -103,6 +103,26 @@ export function createBot() {
 
     try {
       // Handle edit deposit amount
+
+        // Start text update
+        if (state && state.type === 'start_text') {
+          const newText = ctx.message.text;
+          const existing = await db('start_config').first();
+          if (existing) {
+            await db('start_config').where({ id: existing.id }).update({
+              welcome_text: newText,
+              updated_at: db.fn.now()
+            });
+          } else {
+            await db('start_config').insert({
+              welcome_text: newText,
+              channel_button_text: '👉 Yangiliklar kanali',
+              primary_button_text: '🛍 Xaridni boshlash'
+            });
+          }
+          pending.delete(ctx.from.id);
+          return ctx.reply('✅ Start matni yangilandi!\n\n/start bilan tekshiring.');
+        }
       if (state && state.type === 'edit_deposit_amount') {
         const newAmount = parsePositiveAmount(ctx.message.text);
         
@@ -810,6 +830,30 @@ export function createBot() {
     }
   });
 
+
+  // ── Admin: Start Text ──
+  bot.action('admin:start_text', async (ctx) => {
+    try {
+      await ctx.answerCbQuery();
+      if (!(await isAdmin(ctx.from.id))) return;
+      pending.set(ctx.from.id, { type: 'start_text' });
+      await ctx.editMessageText(
+        '📝 Start matni\n\n' +
+        'Botga birinchi kirganda chiqadigan xabarni tahrirlash.\n\n' +
+        'Yangi matnni yuboring (Markdown formatida mumkin).\n' +
+        'Bekor qilish: /cancel',
+        {
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '🔙 Orqaga', callback_data: 'admin:back' }]
+            ]
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Error in admin:start_text:', error);
+    }
+  });
   // ── Admin: Close ────────────────────────────────────────────────────────
   bot.action('admin:close', async (ctx) => {
     try {
