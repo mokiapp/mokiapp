@@ -30,17 +30,6 @@ export async function getCategories() {
     return FALLBACK_CATEGORIES;
   }
 
-  // Add uploaded image URLs to categories
-  for (const category of categories) {
-    const image = await db('category_images')
-      .where({ category_id: category.id })
-      .orderBy('created_at', 'desc')
-      .first();
-    if (image) {
-      category.image_url = image.image_url;
-    }
-  }
-
   await cacheSet(cacheKey, categories, 300_000); // Cache for 5 minutes
   return categories;
 }

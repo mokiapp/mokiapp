@@ -265,7 +265,7 @@ export function createApiRouter(bot, upload) {
     }
   });
 
-  router.get('/products', cacheMiddleware({ ttl: 300, prefix: 'products' }), async (req, res, next) => {
+  router.get('/products', async (req, res, next) => {
     try {
       res.json(await listProducts(req.query.category, req.query.market, req.query.serverId));
     } catch (error) {
@@ -277,7 +277,7 @@ export function createApiRouter(bot, upload) {
     res.json(MLBB_MARKETS);
   });
 
-  router.get('/categories', cacheMiddleware({ ttl: 600, prefix: 'categories' }), async (_req, res, next) => {
+  router.get('/categories', async (_req, res, next) => {
     try {
       res.json(await getCategories());
     } catch (error) {
