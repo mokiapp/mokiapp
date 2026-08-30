@@ -123,7 +123,8 @@ export class ResellerClient {
       'deltaforce': 'delta-force',
       'arenabreakout': 'arena-breakout',
       'stars': 'telegram-stars',
-      'premium': 'telegram-premium'
+      'premium': 'telegram-premium',
+      'standoff2': 'standoff2-buydon'
     };
     return gameKeys[category] || category;
   }
@@ -160,7 +161,12 @@ export class ResellerClient {
         }));
       } catch (error) {
         console.error('Failed to fetch Coindrop products:', error?.response?.data || error.message);
-        throw new Error('API dan mahsulotlarni olishda xatolik yuz berdi: ' + (error?.response?.data?.detail || error.message));
+
+        const detail = error?.response?.data?.detail || error?.response?.data?.message;
+        if (error?.response?.status === 404) {
+          throw new Error('Bu kategoriya API tarmog\'ida mavjud emas yoki noto\'g\'ri. Faqat qo\'lda boshqariladigan bo\'lishi mumkin.');
+        }
+        throw new Error('API xatosi: ' + (detail || error.message));
       }
     }
 
