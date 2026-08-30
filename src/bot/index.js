@@ -719,6 +719,109 @@ export function createBot() {
     }
   });
 
+  // ── Admin: Back (return to main admin menu) ─────────────────────────────
+  bot.action('admin:back', async (ctx) => {
+    try {
+      await ctx.answerCbQuery();
+      if (!(await isAdmin(ctx.from.id))) return;
+      const webAppUrl = `${env.publicUrl.replace(/\/$/, '')}/app#admin`;
+      await ctx.editMessageText(
+        'Admin panel ochildi. Pastki menyudan kerakli bo\'limni tanlang:',
+        adminMenu(webAppUrl).reply_markup
+      );
+    } catch (error) {
+      console.error('Error in admin:back:', error);
+      await ctx.answerCbQuery('Xatolik: ' + error.message);
+    }
+  });
+
+  // ── Admin: Statistics ────────────────────────────────────────────────────
+  bot.action('admin:stats', async (ctx) => {
+    try {
+      await ctx.answerCbQuery();
+      if (!(await isAdmin(ctx.from.id))) return;
+      const [userCount, orderCount, depositSum] = await Promise.all([
+        db('users').count({ total: '*' }).first(),
+        db('orders').count({ total: '*' }).first(),
+        db('deposits').where({ status: 'approved' }).sum({ total: 'amount' }).first()
+      ]);
+      const totalDeposit = depositSum?.total ? Number(depositSum.total) : 0;
+      await ctx.editMessageText(
+        `📊 Statistika\n\n` +
+        `👥 Foydalanuvchilar: ${userCount?.total || 0}\n` +
+        `📦 Buyurtmalar: ${orderCount?.total || 0}\n` +
+        `💰 Jami depozitlar: ${(totalDeposit / 100).toFixed(0)} so'm\n`,
+        {
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '🔙 Orqaga', callback_data: 'admin:back' }]
+            ]
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Error in admin:stats:', error);
+      await ctx.reply('Xatolik: ' + error.message);
+    }
+  });
+
+  // ── Admin: Category Image ────────────────────────────────────────────────
+  bot.action('admin:category_image', async (ctx) => {
+    try {
+      await ctx.answerCbQuery();
+      if (!(await isAdmin(ctx.from.id))) return;
+      const cats = await db('categories').where({ active: true }).orderBy('sort_order');
+      const keyboard = cats.map(cat => [
+        { text: `${cat.icon || '📁'} ${cat.name}`, callback_data: `cat_select:${cat.id}` }
+      ]);
+      keyboard.push([{ text: '🔙 Orqaga', callback_data: 'admin:back' }]);
+      await ctx.editMessageText(
+        '🖼 Kategoriya rasmini yuklash\n\nKategoriyani tanlang:',
+        { reply_markup: { inline_keyboard: keyboard } }
+      );
+    } catch (error) {
+      console.error('Error in admin:category_image:', error);
+      await ctx.reply('Xatolik: ' + error.message);
+    }
+  });
+
+  // ── Admin: Start Config ──────────────────────────────────────────────────
+  bot.action('admin:start_config', async (ctx) => {
+    try {
+      await ctx.answerCbQuery();
+      if (!(await isAdmin(ctx.from.id))) return;
+      pending.set(ctx.from.id, { type: 'start_image' });
+      await ctx.editMessageText(
+        '⚙️ Start rasmi\n\n' +
+        'Botga birinchi kirganda foydalanuvchilarga ko\'rsatiladigan rasm.\n\n' +
+        'Yangi rasm yuborish uchun rasmni yuboring.\n' +
+        'Bekor qilish: /cancel',
+        {
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '🔙 Orqaga', callback_data: 'admin:back' }]
+            ]
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Error in admin:start_config:', error);
+      await ctx.reply('Xatolik: ' + error.message);
+    }
+  });
+
+  // ── Admin: Close ────────────────────────────────────────────────────────
+  bot.action('admin:close', async (ctx) => {
+    try {
+      await ctx.answerCbQuery('Yopildi ✅');
+      await ctx.deleteMessage();
+    } catch (error) {
+      // If can't delete, just answer
+      await ctx.answerCbQuery('Yopildi');
+    }
+  });
+
+
 
   bot.catch((error, ctx) => {
     console.error('Bot error:', error);
@@ -726,6 +829,7 @@ export function createBot() {
     console.error('Error stack:', error.stack);
     return ctx?.reply?.(`Error: ${error.message}. Please try again.`);
   });
+
 
   return bot;
 }

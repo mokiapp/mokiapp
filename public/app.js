@@ -2527,7 +2527,10 @@ function resetAutoPaymentView() {
 function exitAutoPayment() {
   stopAutoPaymentPolling();
   document.body.classList.remove('auto-payment-active');
-  setView('balance');
+  // Show bottom nav
+  const bottomNav = document.querySelector('.bottom-nav');
+  if (bottomNav) bottomNav.classList.remove('hidden');
+  setView('home');
 }
 
 function goToApStep(step) {

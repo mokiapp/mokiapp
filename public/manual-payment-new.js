@@ -426,7 +426,7 @@
         document.body.classList.remove('manual-payment-active');
         document.body.classList.remove('manual-payment-success');
         if (elements.bottomNav) elements.bottomNav.classList.remove('hidden');
-        setView('balance');
+        setView('home');
       });
     }
 
