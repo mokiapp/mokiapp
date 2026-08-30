@@ -54,6 +54,17 @@ export function createApiRouter(bot, upload) {
   // Apply general rate limiting to all API routes
   router.use(apiRateLimit);
 
+  // Public maintenance mode check
+  router.get('/settings/maintenance_mode', async (req, res, next) => {
+    try {
+      const setting = await getSetting('maintenance_mode');
+      res.json({ value: setting || 'false' });
+    } catch (error) {
+      res.json({ value: 'false' });
+    }
+  });
+
+
   // Simple in-memory cache for static data
   const apiCache = new Map();
   const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
@@ -1510,59 +1521,54 @@ export function createApiRouter(bot, upload) {
     }
   });
 
-  admin.get('/export/orders', async (req, res, next) => {
-    try {
-      const { status, startDate, endDate } = req.query;
-      const csv = await exportOrdersToCSV({ status, startDate, endDate });
-      
-      res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', 'attachment; filename=orders.csv');
-      res.send(csv);
-    } catch (error) {
+  admin.post('/export/orders', async (req, res, next) => {
+      try {
+        const csv = await exportOrdersToCSV(req.body || {});
+        await bot.telegram.sendDocument(req.adminRecord.telegram_id, {
+          source: Buffer.from(csv, 'utf-8'),
+          filename: 'orders_export.csv'
+        }, { caption: "Buyurtmalar ro'yxati eksport qilindi" });
+        res.json({ success: true, message: "Fayl bot orqali yuborildi!" });
+      } catch (error) {
       next(error);
     }
   });
 
-  admin.get('/export/users', async (req, res, next) => {
-    try {
-      const { bannedOnly } = req.query;
-      const csv = await exportUsersToCSV({ bannedOnly: bannedOnly === 'true' });
-      
-      res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', 'attachment; filename=users.csv');
-      res.send(csv);
-    } catch (error) {
+  admin.post('/export/users', async (req, res, next) => {
+      try {
+        const csv = await exportUsersToCSV(req.body || {});
+        await bot.telegram.sendDocument(req.adminRecord.telegram_id, {
+          source: Buffer.from(csv, 'utf-8'),
+          filename: 'users_export.csv'
+        }, { caption: "Foydalanuvchilar ro'yxati eksport qilindi" });
+        res.json({ success: true, message: "Fayl bot orqali yuborildi!" });
+      } catch (error) {
       next(error);
     }
   });
 
-  admin.get('/export/transactions', async (req, res, next) => {
-    try {
-      const { type, status, startDate, endDate } = req.query;
-      const csv = await exportTransactionsToCSV({ type, status, startDate, endDate });
-      
-      res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', 'attachment; filename=transactions.csv');
-      res.send(csv);
-    } catch (error) {
+  admin.post('/export/transactions', async (req, res, next) => {
+      try {
+        const csv = await exportTransactionsToCSV(req.body || {});
+        await bot.telegram.sendDocument(req.adminRecord.telegram_id, {
+          source: Buffer.from(csv, 'utf-8'),
+          filename: 'transactions_export.csv'
+        }, { caption: "Tranzaksiyalar ro'yxati eksport qilindi" });
+        res.json({ success: true, message: "Fayl bot orqali yuborildi!" });
+      } catch (error) {
       next(error);
     }
   });
 
-  admin.get('/export/admin-logs', async (req, res, next) => {
-    try {
-      const { adminId, action, startDate, endDate } = req.query;
-      const csv = await exportAdminLogsToCSV({
-        adminId: adminId ? Number(adminId) : null,
-        action,
-        startDate,
-        endDate
-      });
-      
-      res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', 'attachment; filename=admin-logs.csv');
-      res.send(csv);
-    } catch (error) {
+  admin.post('/export/admin-logs', async (req, res, next) => {
+      try {
+        const csv = await exportAdminLogsToCSV(req.body || {});
+        await bot.telegram.sendDocument(req.adminRecord.telegram_id, {
+          source: Buffer.from(csv, 'utf-8'),
+          filename: 'admin_logs_export.csv'
+        }, { caption: "Admin loglari ro'yxati eksport qilindi" });
+        res.json({ success: true, message: "Fayl bot orqali yuborildi!" });
+      } catch (error) {
       next(error);
     }
   });

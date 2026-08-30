@@ -1846,9 +1846,25 @@ export function initAdminPanel({ api, t, $, money }) {
         <article class="admin-row"><div><strong>Admin loglari</strong><p>Admin amallari loglarini CSV formatda yuklab olish</p></div><button class="primary small" data-export="admin-logs">Yuklab olish</button></article>
       </div>
     `;
-    content.querySelectorAll('[data-export]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.location.href = `/api/admin/export/${btn.dataset.export}`;
+      content.querySelectorAll('[data-export]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const originalText = btn.textContent;
+          btn.textContent = 'Yuklanmoqda...';
+          btn.disabled = true;
+          try {
+            const res = await api('/admin/export/' + btn.dataset.export, { method: 'POST', body: JSON.stringify({}) });
+            if (res && res.success) {
+              adminToast(res.message || 'Bot orqali yuborildi!', 'success');
+            } else {
+              adminToast('Fayl bot orqali yuborildi', 'success');
+            }
+          } catch (err) {
+            adminToast(err.message || 'Xatolik yuz berdi', 'error');
+          } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }
+        });
       });
     });
   }
