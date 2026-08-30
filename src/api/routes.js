@@ -2229,9 +2229,9 @@ export function createApiRouter(bot, upload) {
   // ── Admin: Broadcast ───────────────────────────────────────────────────────
   admin.get('/broadcast/count', async (req, res, next) => {
     try {
-      const { segment, minBalance, minOrders } = req.query;
-      const count = await countBroadcastSegment({ segment, minBalance, minOrders });
-      res.json({ count });
+      const { segment } = req.query;
+      const users = await getBroadcastSegment(segment || 'all');
+      res.json({ count: users.length });
     } catch (error) {
       next(error);
     }
@@ -2239,8 +2239,12 @@ export function createApiRouter(bot, upload) {
 
   admin.post('/broadcast', async (req, res, next) => {
     try {
-      const { segment, message, minBalance, minOrders } = req.body;
-      const result = await sendBroadcast({ segment, message, minBalance, minOrders });
+      const { segment, message } = req.body;
+      if (!message || !message.trim()) {
+        return res.status(400).json({ error: 'Message is required' });
+      }
+      const users = await getBroadcastSegment(segment || 'all');
+      const result = await sendBroadcast(bot, users, message.trim());
       res.json(result);
     } catch (error) {
       next(error);

@@ -1195,9 +1195,12 @@ export function initAdminPanel({ api, t, $, money }) {
               <p>${p.type === 'discount' ? `${p.discount_percent}% chegirma (Min: ${money(p.min_order_amount)})` : money(p.amount)}</p>
               <p style="font-size:12px; color:var(--muted);">Ishlatildi: ${p.redeemed_count}/${p.max_redemptions || '∞'}</p>
             </div>
-            <button class="ghost small" data-toggle-promo="${p.id}" data-active="${p.active ? '0' : '1'}">
-              ${p.active ? t('adminDeactivate') : t('adminActivate')}
-            </button>
+            <div style="display:flex;gap:6px;">
+              <button class="ghost small" data-toggle-promo="${p.id}" data-active="${p.active ? '0' : '1'}" style="min-width:80px;">
+                ${p.active ? t('adminDeactivate') : t('adminActivate')}
+              </button>
+              <button class="ghost small" data-delete-promo="${p.id}" style="color:#e74c3c;border-color:#e74c3c;min-width:36px;" title="O'chirish">&#x1F5D1;</button>
+            </div>
           </article>
         `).join('')}
       </div>
@@ -1250,12 +1253,29 @@ export function initAdminPanel({ api, t, $, money }) {
 
     content.querySelectorAll('[data-toggle-promo]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await api(`/admin/promos/${btn.dataset.togglePromo}/active`, {
-          method: 'PATCH',
-          body: JSON.stringify({ active: btn.dataset.active === '1' })
-        });
-        adminToast('Promo kod holati o\'zgartirildi', 'info');
-        await loadTab();
+        try {
+          await api('/admin/promos/' + btn.dataset.togglePromo + '/active', {
+            method: 'PUT',
+            body: JSON.stringify({ active: btn.dataset.active === '1' })
+          });
+          adminToast("Promo kod holati o'zgartirildi", 'success');
+          await loadTab();
+        } catch (err) {
+          adminToast(err.message || 'Xatolik', 'error');
+        }
+      });
+    });
+
+    content.querySelectorAll('[data-delete-promo]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm("Bu promo kodni o'chirishni tasdiqlaysizmi?")) return;
+        try {
+          await api('/admin/promos/' + btn.dataset.deletePromo, { method: 'DELETE' });
+          adminToast("Promo kod o'chirildi", 'success');
+          await loadTab();
+        } catch (err) {
+          adminToast(err.message || 'Xatolik', 'error');
+        }
       });
     });
   }
