@@ -2821,6 +2821,7 @@ function handleAutoPaymentExpired() {
   els.statusDot.className = 'ap-status-dot expired';
   els.statusEl.textContent = 'Muddati o\'tdi. Iltimos qayta urinib ko\'ring.';
 }
+if (tg?.initData) { document.body.classList.add('tg-webapp-active'); }
 if (tg?.BackButton) {
   tg.BackButton.onClick(() => {
     const currentView = document.querySelector('.view.active');
@@ -2838,5 +2839,6 @@ document.querySelectorAll('.lang-button').forEach(btn => {
     if (newLang) changeLanguage(newLang);
   });
 });
+
 
 

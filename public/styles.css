@@ -9390,3 +9390,32 @@ body.auto-payment-active .bottom-nav {
 
 .verified-card { position: relative; margin-bottom: 24px; z-index: 10; display: flex; width: 100%; box-sizing: border-box; }
 .target-section { margin-bottom: 30px; display: block; clear: both; min-height: auto; overflow: hidden; }
+/* Fixes for Game View Overlap */
+.id-check-card {
+    position: relative !important;
+    height: auto !important;
+    min-height: min-content !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: visible !important;
+}
+.verified-card {
+    position: relative !important;
+    display: flex !important;
+    height: auto !important;
+    margin-bottom: 24px !important;
+    transform: none !important;
+}
+.region-section {
+    position: relative !important;
+    margin-top: 24px !important;
+    display: block !important;
+    clear: both !important;
+}
+/* Hide duplicate manual back button in Telegram Web App */
+body.tg-webapp-active .game-header {
+    display: none !important;
+}
+body.tg-webapp-active #backToCategories {
+    display: none !important;
+}
