@@ -20,7 +20,7 @@ tg?.expand();
         <p style="color:rgba(255,255,255,0.6);font-size:14px;max-width:280px;line-height:1.5">Ilova vaqtincha to'xtatilgan. Tez orada qaytib kelamiz!</p>
         <div style="margin-top:20px; font-size:11px; color:#ff6b6b; word-break:break-all; text-align:left;">
           <b>Admin Debug:</b><br/>
-          InitData Sent: ${!!initDataStr}<br/>
+          InitData Sent: ${!!initDataStr} (has hash: ${initDataStr.includes('hash=')}, len: ${initDataStr.length})<br/>
           Server Res: ${JSON.stringify(maint)}
         </div>
       </div>`;
