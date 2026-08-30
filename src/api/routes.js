@@ -2,7 +2,7 @@ import express from 'express';
 import crypto from 'crypto';
 import { db } from '../db/connection.js';
 import { env, isConfiguredAdmin } from '../config/env.js';
-import { requireAdminAccess, requireAdminApi, requireAdminWebApp, requireTelegramWebApp } from './auth.js';
+import { requireAdminAccess, verifyTelegramInitData, requireAdminApi, requireAdminWebApp, requireTelegramWebApp } from './auth.js';
 import { apiRateLimit, paymentRateLimit, orderRateLimit, adminRateLimit } from '../middleware/security.js';
 import { cacheMiddleware, cacheControl, invalidateCache, cacheInvalidationPatterns } from '../middleware/cache.js';
 import {
@@ -58,7 +58,29 @@ export function createApiRouter(bot, upload) {
   router.get('/settings/maintenance_mode', async (req, res, next) => {
     try {
       const setting = await getSetting('maintenance_mode');
-      res.json({ value: setting || 'false' });
+      let isMaintenance = setting === 'true';
+
+      if (isMaintenance) {
+        try {
+          const initData = req.header('x-telegram-init-data') || req.query.initData;
+          if (initData) {
+            const parsed = verifyTelegramInitData(initData);
+            if (parsed && parsed.user) {
+              const tgId = String(parsed.user.id);
+              if (isConfiguredAdmin(tgId)) {
+                isMaintenance = false;
+              } else {
+                const adminRec = await db('admins').where({ telegram_id: tgId }).first();
+                if (adminRec) isMaintenance = false;
+              }
+            }
+          }
+        } catch(e) {
+          console.error("Maintenance auth bypass error:", e);
+        }
+      }
+
+      res.json({ value: isMaintenance ? 'true' : 'false' });
     } catch (error) {
       res.json({ value: 'false' });
     }

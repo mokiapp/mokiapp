@@ -11,7 +11,8 @@ tg?.expand();
 // Maintenance mode check
 (async () => {
   try {
-    const maint = await fetch('/api/settings/maintenance_mode').then(r => r.json()).catch(() => null);
+    const initDataStr = window.Telegram?.WebApp?.initData || '';
+    const maint = await fetch('/api/settings/maintenance_mode?initData=' + encodeURIComponent(initDataStr)).then(r => r.json()).catch(() => null);
     if (maint && (maint.value === 'true' || maint.value === true)) {
       document.body.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px;text-align:center;background:#07152B;color:#fff">
         <div style="font-size:64px;margin-bottom:24px;">🔧</div>
