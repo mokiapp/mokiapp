@@ -80,7 +80,20 @@ export function createApiRouter(bot, upload) {
         }
       }
 
-      res.json({ value: isMaintenance ? 'true' : 'false' });
+      
+      let debugInfo = "None";
+      try {
+        const initData = req.header('x-telegram-init-data') || req.query.initData;
+        const parsed = initData ? verifyTelegramInitData(initData) : null;
+        debugInfo = {
+           hasInitData: !!initData,
+           parsedValid: !!parsed,
+           tgId: parsed?.user?.id,
+           isConfig: parsed ? isConfiguredAdmin(String(parsed.user.id)) : false
+        };
+      } catch(e) { debugInfo = e.message; }
+      res.json({ value: isMaintenance ? 'true' : 'false', debug: debugInfo });
+    
     } catch (error) {
       res.json({ value: 'false' });
     }
