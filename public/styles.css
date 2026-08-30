@@ -9387,3 +9387,6 @@ body.auto-payment-active .bottom-nav {
 .product-bottom { margin-top: auto !important; padding-top: 4px !important; }
 .product-bottom span { color: #8B7DFF !important; }
 .product-card strong { margin-bottom: 8px !important; font-size: 14px !important; font-weight: 700 !important; }
+
+.verified-card { position: relative; margin-bottom: 24px; z-index: 10; display: flex; width: 100%; box-sizing: border-box; }
+.target-section { margin-bottom: 30px; display: block; clear: both; min-height: auto; overflow: hidden; }
