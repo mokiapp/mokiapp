@@ -15,9 +15,14 @@ tg?.expand();
     const maint = await fetch('/api/settings/maintenance_mode?initData=' + encodeURIComponent(initDataStr)).then(r => r.json()).catch(() => null);
     if (maint && (maint.value === 'true' || maint.value === true)) {
       document.body.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px;text-align:center;background:#07152B;color:#fff">
-        <div style="font-size:64px;margin-bottom:24px;">🔧</div>
+        <div style="font-size:64px;margin-bottom:24px;">&#x1F527;</div>
         <h2 style="font-size:24px;font-weight:700;margin-bottom:12px;color:#fff">Texnik ishlar davom etmoqda</h2>
         <p style="color:rgba(255,255,255,0.6);font-size:14px;max-width:280px;line-height:1.5">Ilova vaqtincha to'xtatilgan. Tez orada qaytib kelamiz!</p>
+        <div style="margin-top:20px; font-size:11px; color:#ff6b6b; word-break:break-all; text-align:left;">
+          <b>Admin Debug:</b><br/>
+          InitData Sent: ${!!initDataStr}<br/>
+          Server Res: ${JSON.stringify(maint)}
+        </div>
       </div>`;
     }
   } catch(e) { /* ignore */ }
