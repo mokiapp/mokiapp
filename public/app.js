@@ -501,51 +501,64 @@ function translatePage() {
 }
 
 function setView(view) {
-  const currentView = document.querySelector('.view.active');
-  const newView = $(`#${view}View`);
-  const topCard = $('.top-card');
+  const currentView = document.querySelector(".view.active");
+  const newView = document.getElementById(view + "View") || document.querySelector("#" + view + "View");
   
   if (currentView && currentView !== newView) {
-    currentView.classList.remove('active');
+    currentView.classList.remove("active");
   }
   if (newView) {
-    newView.classList.add('active'); 
-    if (view === 'home' || view === 'profile') { tg?.BackButton?.hide(); } else { tg?.BackButton?.show(); }
+    newView.classList.add("active"); 
+    if (view === "home" || view === "profile") { 
+      if (typeof tg !== "undefined" && tg?.BackButton) tg.BackButton.hide(); 
+    } else { 
+      if (typeof tg !== "undefined" && tg?.BackButton) tg.BackButton.show(); 
+    }
   }
   
-  document.querySelectorAll('.nav-item').forEach((button) => {
-    button.classList.toggle('active', button.dataset.view === view);
+  document.querySelectorAll(".nav-item").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === view);
   });
   
-  // Hide top-card on all pages
+  const topCard = document.querySelector(".top-card");
   if (topCard) {
-    topCard.classList.add('hidden');
+    topCard.classList.add("hidden");
   }
   
-  // Render balance view when shown
-  if (view === 'balance') {
-    renderBalance();
+  if (view === "balance") {
+    if (typeof renderBalance === "function") renderBalance();
   }
   
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
-  // When navigating to home, restore categories and hide game elements
-  if (view === 'home') {
-    selectedCategory = null;
-    const bottomNav = document.querySelector('.bottom-nav');
-    if (bottomNav) bottomNav.classList.remove('hidden');
-    if (homeCategories) homeCategories.classList.remove('hidden');
-    if (backToHome) backToHome.classList.add('hidden');
-    const idCheckContainer = document.getElementById('idCheckContainer');
-    if (idCheckContainer) idCheckContainer.classList.add('hidden');
-    const gameProds = document.getElementById('gameProducts');
-    if (gameProds) gameProds.innerHTML = '';
-    const regionSection = document.querySelector('.region-section');
-    if (regionSection) regionSection.style.display = 'none';
-  } else if (view === 'game') {
-    if (backToHome) backToHome.classList.remove('hidden');
-    const regionSection = document.querySelector('.region-section');
-    if (regionSection) regionSection.style.display = '';
+  if (view === "home") {
+    if (typeof selectedCategory !== "undefined") {
+        selectedCategory = null;
+    }
+    const bottomNav = document.querySelector(".bottom-nav");
+    if (bottomNav) bottomNav.classList.remove("hidden");
+    
+    const hCats = document.getElementById("homeCategories");
+    if (hCats) hCats.classList.remove("hidden");
+    
+    const bToHome = document.getElementById("backToHome");
+    if (bToHome) bToHome.classList.add("hidden");
+    
+    const idCheck = document.getElementById("idCheckContainer");
+    if (idCheck) idCheck.classList.add("hidden");
+    
+    const gProds = document.getElementById("gameProducts");
+    if (gProds) gProds.innerHTML = "";
+    
+    const regSec = document.querySelector(".region-section");
+    if (regSec) regSec.style.display = "none";
+
+    document.body.classList.remove("manual-payment-active", "auto-payment-active", "manual-payment-success");
+  } else if (view === "game") {
+    const bToHome = document.getElementById("backToHome");
+    if (bToHome) bToHome.classList.remove("hidden");
+    const regSec = document.querySelector(".region-section");
+    if (regSec) regSec.style.display = "";
   }
 }
 
