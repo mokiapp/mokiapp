@@ -2180,7 +2180,69 @@ export function createApiRouter(bot, upload) {
     }
   });
 
+
+  // ── Admin: Promos ──────────────────────────────────────────────────────────
+  admin.get('/promos', async (req, res, next) => {
+    try {
+      const promos = await listPromos();
+      res.json(promos);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.post('/promos', async (req, res, next) => {
+    try {
+      const { code, type, value, limit, expiry, description } = req.body;
+      const promo = await createPromo({ code, type, value, limit, expiry, description });
+      res.json(promo);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.put('/promos/:id/active', async (req, res, next) => {
+    try {
+      const { active } = req.body;
+      await setPromoActive(Number(req.params.id), Boolean(active));
+      res.json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.delete('/promos/:id', async (req, res, next) => {
+    try {
+      await db('promos').where({ id: Number(req.params.id) }).delete();
+      res.json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // ── Admin: Broadcast ───────────────────────────────────────────────────────
+  admin.get('/broadcast/count', async (req, res, next) => {
+    try {
+      const { segment, minBalance, minOrders } = req.query;
+      const count = await countBroadcastSegment({ segment, minBalance, minOrders });
+      res.json({ count });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.post('/broadcast', async (req, res, next) => {
+    try {
+      const { segment, message, minBalance, minOrders } = req.body;
+      const result = await sendBroadcast({ segment, message, minBalance, minOrders });
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.use('/admin', admin);
+
 
   return router;
 }

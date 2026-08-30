@@ -528,6 +528,25 @@ function setView(view) {
   }
   
   window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // When navigating to home, restore categories and hide game elements
+  if (view === 'home') {
+    selectedCategory = null;
+    const bottomNav = document.querySelector('.bottom-nav');
+    if (bottomNav) bottomNav.classList.remove('hidden');
+    if (homeCategories) homeCategories.classList.remove('hidden');
+    if (backToHome) backToHome.classList.add('hidden');
+    const idCheckContainer = document.getElementById('idCheckContainer');
+    if (idCheckContainer) idCheckContainer.classList.add('hidden');
+    const gameProds = document.getElementById('gameProducts');
+    if (gameProds) gameProds.innerHTML = '';
+    const regionSection = document.querySelector('.region-section');
+    if (regionSection) regionSection.style.display = 'none';
+  } else if (view === 'game') {
+    if (backToHome) backToHome.classList.remove('hidden');
+    const regionSection = document.querySelector('.region-section');
+    if (regionSection) regionSection.style.display = '';
+  }
 }
 
 // app.js and manual-payment-new.js are both loaded as separate <script type="module">
