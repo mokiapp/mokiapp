@@ -1807,7 +1807,7 @@ export function initAdminPanel({ api, t, $, money }) {
       btn.addEventListener('click', async () => {
         try {
           const method = methods.find(m => m.id === Number(btn.dataset.togglePayment));
-          await api(`/admin/payment-methods/${btn.dataset.togglePayment}`, {
+          await api(`/admin/payment-methods/${btn.dataset.togglePayment}/active`, {
             method: 'PATCH',
             body: JSON.stringify({ active: !method.active })
           });
