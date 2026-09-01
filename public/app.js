@@ -976,7 +976,8 @@ function renderTargetCheck(categoryId) {
           <div class="verified-icon">✓</div>
           <div class="verified-body">
             <strong>${checked.displayName || checked.nickname || '—'}</strong>
-            <p>ID: ${checked.target?.playerId || ''} | Server: ${selectedServer.toUpperCase()}</p>
+            <p>ID: ${checked.target?.playerId || ''}</p>
+            <p>Server: ${selectedServer.toUpperCase()}</p>
           </div>
           <button type="button" id="gameChangePlayerId" class="text-button">O'zgartirish</button>
         </article>
