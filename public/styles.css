@@ -1322,11 +1322,14 @@ p {
 
 .history-tabs {
   display: flex;
+  flex-wrap: nowrap;
   gap: 8px;
   overflow-x: auto;
-  padding: 8px 0;
+  overflow-y: visible;
+  padding: 8px 4px;
   margin-bottom: 16px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .history-tabs::-webkit-scrollbar {
@@ -4793,11 +4796,14 @@ button.loading {
 
 .region-chips {
   display: flex;
+  flex-wrap: nowrap;
   gap: var(--space-2);
   overflow-x: auto;
-  padding-bottom: var(--space-2);
-  padding-right: var(--space-6);
+  overflow-y: visible;
+  padding-bottom: var(--space-3);
+  padding-right: var(--space-8);
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .region-chips::-webkit-scrollbar {
@@ -4839,7 +4845,7 @@ button.loading {
   display: grid;
   grid-template-columns: repeat(2, 1fr) !important;
   gap: var(--space-3);
-  padding: 0 var(--space-4) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
   animation: slideUp 0.3s ease 0.3s both;
 }
 
@@ -8113,13 +8119,14 @@ textarea:focus-visible {
 
 .amount-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
   color: var(--text-primary);
   font-size: 24px;
   font-weight: 700;
-  padding: 16px 0;
+  padding: 16px 8px 16px 0;
   font-family: 'SF Mono', 'Roboto Mono', monospace;
 }
 
@@ -8128,9 +8135,11 @@ textarea:focus-visible {
 }
 
 .currency-label {
+  flex-shrink: 0;
   font-size: 14px;
   font-weight: 600;
   color: var(--text-tertiary);
+  padding-left: 4px;
 }
 
 .error-message {
