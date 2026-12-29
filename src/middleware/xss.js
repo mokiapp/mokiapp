@@ -121,6 +121,9 @@ export function deepSanitize(obj) {
  * Automatically sanitizes all string values in request body
  */
 export const xssProtection = (req, res, next) => {
+  // Telegram update JSON must stay intact. Escaping it breaks commands and names.
+  if (req.path === '/telegram/webhook') return next();
+
   if (req.body) {
     req.body = deepSanitize(req.body);
   }

@@ -33,9 +33,13 @@ export function createBot() {
     // console.log('From ID:', ctx.from?.id);
     
     if (ctx.from) {
-      const rawPayload = ctx.message?.text?.startsWith('/start ') ? ctx.message.text.split(' ')[1] : null;
-      const payload = rawPayload ? rawPayload.replace(/^ref_/, '') : null;
-      ctx.state.user = await ensureUser(ctx.from, payload);
+      try {
+        const rawPayload = ctx.message?.text?.startsWith('/start ') ? ctx.message.text.split(' ')[1] : null;
+        const payload = rawPayload ? rawPayload.replace(/^ref_/, '') : null;
+        ctx.state.user = await ensureUser(ctx.from, payload);
+      } catch (error) {
+        console.error('ensureUser failed:', error);
+      }
     }
     return next();
   });
@@ -54,11 +58,12 @@ export function createBot() {
   }
 
   bot.start(async (ctx) => {
-    await sendStartMessage(ctx);
-  });
-
-  bot.command(['login', 'site'], async (ctx) => {
-    await handleMagicLoginRequest(ctx, '/app');
+    try {
+      await sendStartMessage(ctx);
+    } catch (error) {
+      console.error('Start command failed:', error);
+      await ctx.reply('MOKI ga xush kelibsiz. Xaridni boshlash uchun pastdagi tugmani bosing.');
+    }
   });
 
   // Admin command - add this before other commands to ensure it's registered

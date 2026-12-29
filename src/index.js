@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { env } from './config/env.js';
 import { initWebSocketServer } from './utils/ws.js';
 import { migrate } from './db/migrate.js';
@@ -28,14 +29,26 @@ const server = app.listen(env.port, () => {
 
 initWebSocketServer(server);
 
-await bot.launch();
-console.log('Telegram bot started');
+const webhookPath = '/telegram/webhook';
+const useWebhook = env.publicUrl.startsWith('https://');
+
+if (useWebhook) {
+  const secretToken = crypto.createHash('sha256').update(env.botToken).digest('hex');
+  app.use(await bot.createWebhook({
+    domain: env.publicUrl,
+    path: webhookPath,
+    secret_token: secretToken
+  }));
+  console.log(`Telegram webhook set: ${env.publicUrl}${webhookPath}`);
+} else {
+  await bot.launch();
+  console.log('Telegram bot started (polling)');
+}
 
 // Switch the bot menu button from legacy Mini App to command menu (non-fatal if offline)
 bot.telegram.setChatMenuButton({ menu_button: { type: 'commands' } }).catch(() => {});
 bot.telegram.setMyCommands([
   { command: 'start', description: 'Botni boshlash' },
-  { command: 'login', description: 'Saytga kirish havolasini olish' },
   { command: 'admin', description: 'Admin panel' }
 ]).catch(() => {});
 
@@ -59,7 +72,11 @@ async function shutdown(signal) {
   console.log(`${signal} received, shutting down`);
   clearInterval(syncTimer);
   clearInterval(backupTimer);
-  bot.stop(signal);
+  try {
+    bot.stop(signal);
+  } catch (error) {
+    console.log(`Bot stop skipped: ${error.message}`);
+  }
   await new Promise((resolve) => server.close(resolve));
   await closeDb();
   process.exit(0);

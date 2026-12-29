@@ -17,7 +17,9 @@ function listEnv(name) {
     .filter(Boolean);
 }
 
-const rawPublicUrl = process.env.PUBLIC_URL || `http://localhost:${numberEnv('PORT', 3000)}`;
+const rawPublicUrl = process.env.PUBLIC_URL
+  || process.env.RENDER_EXTERNAL_URL
+  || `http://localhost:${numberEnv('PORT', 3000)}`;
 const cleanPublicUrl = rawPublicUrl.trim().replace(/\/+$/, '').replace(/\/app$/i, '');
 
 export const env = {
