@@ -3,10 +3,10 @@ import { db } from '../db/connection.js';
 
 /**
  * Generate a secure API key
- * @param {string} prefix - Key prefix (e.g., 'byzen_')
+ * @param {string} prefix - Key prefix (e.g., 'moki_')
  * @returns {string} Generated API key
  */
-export function generateApiKey(prefix = 'byzen_') {
+export function generateApiKey(prefix = 'moki_') {
   const randomBytes = crypto.randomBytes(32).toString('hex');
   return `${prefix}${randomBytes}`;
 }

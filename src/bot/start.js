@@ -1,5 +1,11 @@
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { env } from '../config/env.js';
 import { db } from '../db/connection.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const LOCAL_START_IMAGE = path.join(__dirname, '..', '..', 'public', 'img', 'moki-start.jpg');
 
 /**
  * Start flow module
@@ -20,7 +26,7 @@ async function getStartConfig() {
       return {
         imageUrl: imageUrl,
         welcomeText: config.welcome_text || env.startFlow.welcomeText,
-        channelUrl: config.channel_url || env.startFlow.channelUrl,
+        channelUrl: config.channel_url || env.startFlow.channelUrl || 'https://t.me/mokiappshop',
         channelButtonText: config.channel_button_text || env.startFlow.channelButtonText,
         primaryButtonText: config.primary_button_text || env.startFlow.primaryButtonText
       };
@@ -40,13 +46,13 @@ async function getStartConfig() {
  * @param {Object} config - Start flow configuration
  * @returns {Object} Telegram inline keyboard
  */
-export function createStartKeyboard(webAppUrl, config) {
+export function createStartKeyboard(_webAppUrl, config) {
   const keyboard = [];
-  
-  // Primary button - opens Mini App
+
+  // Primary button - triggers one-time magic link generation in chat
   keyboard.push([{
-    text: config.primaryButtonText,
-    web_app: { url: webAppUrl }
+    text: config.primaryButtonText || '🛍 Xaridni boshlash',
+    callback_data: 'auth:magic_login'
   }]);
   
   // Secondary row - channel and support buttons
@@ -73,23 +79,50 @@ export function createStartKeyboard(webAppUrl, config) {
   return { inline_keyboard: keyboard };
 }
 
+function formatWelcomeText(template, ctx) {
+  const rawName = [ctx?.from?.first_name, ctx?.from?.last_name].filter(Boolean).join(' ')
+    || ctx?.from?.username
+    || 'Foydalanuvchi';
+  const safeName = String(rawName)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return String(template || '').replace(/\{name\}/g, safeName);
+}
+
 /**
  * Sends the start message with image and welcome text
  * @param {Object} ctx - Telegraf context
- * @param {string} webAppUrl - The Mini App URL
+ * @param {string} webAppUrl - Deprecated Mini App URL (kept for signature compatibility)
  * @returns {Promise<void>}
  */
 export async function sendStartMessage(ctx, webAppUrl) {
   try {
     const config = await getStartConfig();
-    const { imageUrl, welcomeText } = config;
+    const { imageUrl } = config;
+    const welcomeText = formatWelcomeText(config.welcomeText, ctx);
     
     console.log('Sending start message with config:', { imageUrl, welcomeText });
     
     if (imageUrl && imageUrl.trim() !== '') {
-      // Send image with caption and buttons
+      let photoSource = imageUrl;
+      if (imageUrl.startsWith('/img/')) {
+        const resolved = path.join(__dirname, '..', '..', 'public', imageUrl.replace(/^\/+/, ''));
+        if (fs.existsSync(resolved)) {
+          photoSource = { source: resolved };
+        }
+      }
       await ctx.replyWithPhoto(
-        imageUrl,
+        photoSource,
+        {
+          caption: welcomeText,
+          parse_mode: 'HTML',
+          reply_markup: createStartKeyboard(webAppUrl, config)
+        }
+      );
+    } else if (fs.existsSync(LOCAL_START_IMAGE)) {
+      await ctx.replyWithPhoto(
+        { source: LOCAL_START_IMAGE },
         {
           caption: welcomeText,
           parse_mode: 'HTML',
@@ -111,7 +144,7 @@ export async function sendStartMessage(ctx, webAppUrl) {
     // Fallback to simple text message if image fails
     const config = await getStartConfig();
     await ctx.reply(
-      config.welcomeText,
+      formatWelcomeText(config.welcomeText, ctx),
       {
         reply_markup: createStartKeyboard(webAppUrl, config)
       }

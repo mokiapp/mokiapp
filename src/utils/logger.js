@@ -44,7 +44,7 @@ const consoleFormat = winston.format.combine(
 export const logger = winston.createLogger({
   level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
   format: logFormat,
-  defaultMeta: { service: 'byzen-bot' },
+  defaultMeta: { service: 'moki-bot' },
   transports: [
     // Write all error logs to error.log
     new winston.transports.DailyRotateFile({

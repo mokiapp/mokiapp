@@ -17,54 +17,32 @@ export async function getCategoryImage(categoryId) {
 }
 
 export async function setCategoryImage(categoryId, telegramFileUrl) {
-  // Get current category to delete old image if it's local
-  const currentCategory = await db('categories').where({ id: categoryId }).first();
-  if (currentCategory && currentCategory.image_url && currentCategory.image_url.startsWith('/uploads/')) {
-    const oldFilePath = path.join(process.cwd(), 'public', currentCategory.image_url);
-    if (fs.existsSync(oldFilePath)) {
-      fs.unlinkSync(oldFilePath);
-    }
-  }
-
-  // Generate unique filename
-  const filename = `category-${categoryId}-${Date.now()}.jpg`;
-  const filePath = path.join(UPLOADS_DIR, filename);
-
-  // Download image from Telegram or parse Base64
-  if (telegramFileUrl.startsWith('data:image')) {
-    // Base64 string from Web App
-    const base64Data = telegramFileUrl.replace(/^data:image\/\w+;base64,/, "");
-    const buffer = Buffer.from(base64Data, 'base64');
-    fs.writeFileSync(filePath, buffer);
-  } else {
-    // HTTP URL from Telegram
+  // If it's already a base64 string from the frontend, save it directly
+  let imageUrlToSave = telegramFileUrl;
+  
+  if (!telegramFileUrl.startsWith('data:image')) {
+    // If it's a telegram URL, we need to download it and convert to base64
     const response = await axios({
       url: telegramFileUrl,
       method: 'GET',
-      responseType: 'stream'
+      responseType: 'arraybuffer'
     });
-
-    const writer = fs.createWriteStream(filePath);
-    response.data.pipe(writer);
-
-    await new Promise((resolve, reject) => {
-      writer.on('finish', resolve);
-      writer.on('error', reject);
-    });
+    
+    const base64 = Buffer.from(response.data, 'binary').toString('base64');
+    const contentType = response.headers['content-type'] || 'image/jpeg';
+    imageUrlToSave = `data:${contentType};base64,${base64}`;
   }
 
-  const localUrl = `/uploads/${filename}`;
-
-  // Update category with new image URL
+  // Update category with new base64 string
   await db('categories').where({ id: categoryId }).update({
-    image_url: localUrl,
+    image_url: imageUrlToSave,
     updated_at: db.fn.now()
   });
 
   // Clear category cache
   await cacheDelete(generateCacheKey('categories', 'all'));
 
-  return { image_url: localUrl };
+  return { image_url: imageUrlToSave };
 }
 
 export async function deleteCategoryImage(categoryId) {
@@ -84,3 +62,4 @@ export async function deleteCategoryImage(categoryId) {
   // Clear category cache
   await cacheDelete(generateCacheKey('categories', 'all'));
 }
+

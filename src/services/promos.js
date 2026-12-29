@@ -16,7 +16,7 @@ export async function createPromo(data) {
     }
   }
 
-  const [id] = await db('promo_codes').insert({
+  const [row] = await db('promo_codes').insert({
     code,
     type: data.type || 'balance',
     amount: data.type === 'discount' ? 0 : Number(data.amount),
@@ -27,7 +27,7 @@ export async function createPromo(data) {
     active: data.active ?? true,
     created_by: data.createdBy || null
   }).returning('*');
-  return db('promo_codes').where({ id }).first();
+  return row || await db('promo_codes').where({ code }).first();
 }
 
 export async function listPromos(limit = 100) {

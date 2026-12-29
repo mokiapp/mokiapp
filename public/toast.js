@@ -132,7 +132,3 @@ if (typeof window !== 'undefined') {
   window.showToast = showToast;
 }
 
-// Export for CommonJS
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { toast, showToast };
-}

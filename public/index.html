@@ -3,15 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>byzen</title>
+    <title>MOKI</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="/app/styles.css?v=1" />
+    <link rel="stylesheet" href="./styles.css?v=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
-    <meta name="description" content="ByZen - Telegram Web App for game top-up services">
+    <link rel="icon" href="/img/moki-logo.jpg" type="image/jpeg">
+    <link rel="apple-touch-icon" href="/img/moki-logo.jpg">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MOKI">
+    <meta name="description" content="MOKI - Tez va xavfsiz o'yin donatlari, Telegram Stars va Premium xizmati">
   </head>
   <body>
     <div id="loadingScreen" class="loading-screen">
@@ -106,61 +113,58 @@
       <section class="view active" id="homeView">
         <div class="home-profile-header">
           <div class="home-profile-avatar">
-            <img id="homeProfilePhoto" src="" alt="Profile" loading="lazy" />
+            <img id="homeProfilePhoto" src="" alt="" style="display:none;" />
             <div class="home-avatar-placeholder">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
               </svg>
             </div>
           </div>
           <div class="home-profile-info">
-            <h3 id="homeDisplayName">-</h3>
-            <p id="homeUsername">@-</p>
+            <h3 id="homeDisplayName">Foydalanuvchi</h3>
+            <p id="homeUsername">@mokiapp</p>
           </div>
         </div>
 
+        <div id="guestLoginBanner" class="guest-login-banner hidden">
+          <div class="guest-login-info">
+            <strong data-i18n="guestBannerTitle">Hisobingizga kirmagansiz</strong>
+            <p data-i18n="guestBannerDesc">Xarid qilish va balansni ko'rish uchun Telegram bot orqali kiring.</p>
+          </div>
+          <a id="guestLoginBtn" class="guest-login-btn" href="https://t.me" target="_blank" rel="noopener noreferrer" data-i18n="loginViaBot">Bot orqali kirish</a>
+        </div>
+
         <div class="home-balance-card">
+          <span class="home-balance-label" data-i18n="balance">Balans</span>
           <div class="home-balance-amount">
             <span id="homeBalance">0</span>
             <span class="home-balance-currency">so'm</span>
           </div>
+          <div class="home-balance-actions">
+            <button id="homeDepositOpen" class="home-balance-btn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+                <path d="M16 12h.01"></path>
+                <path d="M2 10h20"></path>
+              </svg>
+              <span data-i18n="topUpBalance">Hisobni to'ldirish</span>
+            </button>
+            <button id="homeSupportOpenHome" class="home-balance-btn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8.9L21 3l-1.9 5.7a8.38 8.38 0 0 1 .9 3.8z"></path>
+              </svg>
+              <span data-i18n="support">Qo'llab-quvvatlash</span>
+            </button>
+          </div>
         </div>
 
-        <div class="home-action-buttons">
-          <button id="homeDepositOpen" class="home-action-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 19V5"></path>
-              <path d="M5 12l7-7 7 7"></path>
-            </svg>
-            <span>Hisobni to'ldirish</span>
-          </button>
-          <button id="homePromoOpen" class="home-action-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6"></path>
-              <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4H4V8z"></path>
-              <path d="M12 4v4"></path>
-            </svg>
-            <span>Bonus kodlar</span>
-          </button>
-          <button id="homeReferralOpen" class="home-action-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-            <span>Referral</span>
-          </button>
-          <button id="homeSupportOpen" class="home-action-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8.9L21 3l-1.9 5.7a8.38 8.38 0 0 1 .9 3.8z"></path>
-            </svg>
-            <span>Qo'llab-quvvatlash</span>
-          </button>
+        <div class="home-filter-pills" id="homeFilterPills" role="tablist" aria-label="Kategoriya filtri">
+          <button class="home-filter-pill active" data-filter="all" type="button" data-i18n="filterAll">Hammasi</button>
+          <button class="home-filter-pill" data-filter="games" type="button" data-i18n="filterGames">O'yinlar</button>
+          <button class="home-filter-pill" data-filter="services" type="button" data-i18n="filterServices">Servislar</button>
         </div>
 
-        
         <div class="category-grid" id="homeCategories"></div>
       </section>
 
@@ -208,12 +212,12 @@
       <section class="view" id="gameView">
         <!-- Premium Header -->
         <header class="game-header">
-          <button class="header-icon" id="backToHome">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 12H5"></path>
-              <path d="M12 19l-7-7 7-7"></path>
+          <button class="header-icon" id="backToHome" type="button" aria-label="Orqaga">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"></path>
             </svg>
           </button>
+          <div class="game-balance-pill" id="gameBalancePill">0 so'm</div>
         </header>
 
         <!-- Game Card -->
@@ -243,6 +247,9 @@
         <div id="idCheckContainer" class="id-check-card">
           <!-- Form will be dynamically generated based on game type -->
         </div>
+
+        <!-- Telegram Stars Custom Amount Calculator -->
+        <div id="starsCalcCard" class="stars-calc-card hidden"></div>
 
         <!-- Region Selector -->
         <div class="region-section">
@@ -283,7 +290,7 @@
         </div>
         <div class="section-head">
           <div>
-            <h3>Depozit tarixi</h3>
+            <h3 data-i18n="depositHistory">Depozit tarixi</h3>
           </div>
         </div>
         <div id="balanceTransactions" class="history"></div>
@@ -563,10 +570,15 @@
               <p class="admin-header-sub">Boshqaruv markazi</p>
             </div>
           </div>
-          <button id="adminBack" type="button" class="admin-back-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-            Orqaga
-          </button>
+          <div class="admin-header-actions">
+            <button id="adminRefreshBtn" type="button" class="admin-icon-btn" title="Yangilash" aria-label="Yangilash">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            </button>
+            <button id="adminBack" type="button" class="admin-back-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              Orqaga
+            </button>
+          </div>
         </div>
 
         <!-- Admin Tab Bar -->
@@ -584,6 +596,7 @@
             <button class="admin-tab-btn" data-tab="stats">📈 Statistika</button>
             <button class="admin-tab-btn" data-tab="admins">🛡️ Adminlar</button>
             <button class="admin-tab-btn" data-tab="settings">⚙️ Sozlamalar</button>
+            <button class="admin-tab-btn" data-tab="start-config">🚀 Start</button>
             <button class="admin-tab-btn" data-tab="logs">📋 Loglar</button>
             <button class="admin-tab-btn" data-tab="export">📤 Eksport</button>
           </div>
@@ -594,58 +607,154 @@
       </section>
 
       <section class="view" id="profileView">
-        <div class="profile-header">
-          <div class="profile-avatar">
-            <img id="profilePhoto" src="" alt="Profile" loading="lazy" />
-            <div class="avatar-placeholder">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
+        <div class="profile-hero-card">
+          <div class="profile-header">
+            <div class="profile-avatar">
+              <img id="profilePhoto" src="" alt="" style="display:none;" />
+              <div class="avatar-placeholder">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+            </div>
+            <div class="profile-info">
+              <h3 id="profileDisplayName">Foydalanuvchi</h3>
+              <p id="profileUsername">@mokiapp</p>
             </div>
           </div>
-          <div class="profile-info">
-            <h3 id="profileDisplayName">-</h3>
-            <p id="profileUsername">@-</p>
+
+          <div class="profile-meta-grid">
+            <div class="profile-meta-box">
+              <span>Telegram ID</span>
+              <strong id="profileTelegramId">-</strong>
+            </div>
+            <div class="profile-meta-box">
+              <span data-i18n="joinedDate">Ro'yxatdan o'tgan</span>
+              <strong id="profileJoinedDate">-</strong>
+            </div>
           </div>
         </div>
 
-        <div class="settings-list">
-          <article class="info-row">
-            <span>Telegram ID</span>
-            <strong id="profileTelegramId">-</strong>
-          </article>
-          <article class="info-row">
-            <span>Ro'yxatdan o'tgan sana</span>
-            <strong id="profileJoinedDate">-</strong>
-          </article>
-          <article class="language-card">
-            <div>
-              <strong data-i18n="language">Til</strong>
-              <p data-i18n="languageHint">Interfeys tilini tanlang.</p>
-            </div>
-            <div class="language-switch">
-              <button class="lang-button active" data-lang="uz">UZ</button>
-              <button class="lang-button" data-lang="ru">RU</button>
-              <button class="lang-button" data-lang="en">EN</button>
-            </div>
-          </article>
-          <article class="language-card">
-            <div>
-              <strong>Mavzu</strong>
-              <p>Qorong'u yoki yorqin rejim</p>
-            </div>
-            <button id="themeToggle" class="theme-switch" aria-label="Toggle theme">
-              <span class="icon-moon">🌙</span>
-              <span class="icon-sun">☀️</span>
+        <div class="profile-section-block">
+          <span class="profile-section-label" data-i18n="language">Til</span>
+          <div class="profile-lang-segmented language-switch">
+            <button class="lang-button active" data-lang="uz" type="button">O'zbekcha</button>
+            <button class="lang-button" data-lang="ru" type="button">Русский</button>
+            <button class="lang-button" data-lang="en" type="button">English</button>
+          </div>
+        </div>
+
+        <div class="profile-section-block">
+          <span class="profile-section-label" data-i18n="services">Xizmatlar</span>
+          <div class="profile-menu-card">
+            <button id="installAppBtn" class="profile-menu-item profile-menu-link" type="button">
+              <div class="profile-menu-left">
+                <span class="profile-menu-icon install">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                  </svg>
+                </span>
+                <div>
+                  <strong data-i18n="installApp">Telefon ekraniga qo'shish</strong>
+                  <p data-i18n="installAppDesc">Ilovadek bir bosishda oching</p>
+                </div>
+              </div>
+              <span class="profile-menu-chevron" aria-hidden="true">›</span>
             </button>
-          </article>
-          <article id="adminPanelCard" class="admin-card hidden">
-            <div>
-              <strong data-i18n="adminPanel">Admin panel</strong>
-            </div>
-            <button id="adminOpen" class="primary" data-i18n="open">Ochish</button>
-          </article>
+
+            <button id="homeReferralOpen" class="profile-menu-item profile-menu-link" type="button">
+              <div class="profile-menu-left">
+                <span class="profile-menu-icon referral">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </span>
+                <div>
+                  <strong data-i18n="inviteFriends">Do'stlarni taklif qilish</strong>
+                  <p data-i18n="inviteFriendsDesc">Do'stlaringizni taklif qilib bonus oling</p>
+                </div>
+              </div>
+              <span class="profile-menu-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button id="homePromoOpen" class="profile-menu-item profile-menu-link" type="button">
+              <div class="profile-menu-left">
+                <span class="profile-menu-icon promo">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6"></path>
+                    <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4H4V8z"></path>
+                    <path d="M12 4v4"></path>
+                  </svg>
+                </span>
+                <div>
+                  <strong data-i18n="promoCodesTitle">Bonus va chegirma kodlar</strong>
+                  <p data-i18n="promoCodesDesc">Promo kodni faollashtirish</p>
+                </div>
+              </div>
+              <span class="profile-menu-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button id="homeSupportOpen" class="profile-menu-item profile-menu-link" type="button">
+              <div class="profile-menu-left">
+                <span class="profile-menu-icon support">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8.9L21 3l-1.9 5.7a8.38 8.38 0 0 1 .9 3.8z"></path>
+                  </svg>
+                </span>
+                <div>
+                  <strong data-i18n="support">Qo'llab-quvvatlash</strong>
+                  <p data-i18n="supportDesc">Savollar bo'yicha yordam markazi</p>
+                </div>
+              </div>
+              <span class="profile-menu-chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-section-block">
+          <span class="profile-section-label" data-i18n="settings">Sozlamalar</span>
+          <div class="profile-menu-card">
+            <article class="profile-menu-item language-card">
+              <div class="profile-menu-left">
+                <span class="profile-menu-icon theme">🌙</span>
+                <div>
+                  <strong data-i18n="theme">Mavzu</strong>
+                  <p data-i18n="themeDesc">Qorong'u yoki yorqin rejim</p>
+                </div>
+              </div>
+              <button id="themeToggle" class="theme-switch" type="button" aria-label="Toggle theme">
+                <span class="icon-moon">🌙</span>
+                <span class="icon-sun">☀️</span>
+              </button>
+            </article>
+
+            <article id="adminPanelCard" class="profile-menu-item admin-card hidden">
+              <div class="profile-menu-left">
+                <span class="profile-menu-icon admin">🛡️</span>
+                <div>
+                  <strong data-i18n="adminPanel">Admin panel</strong>
+                  <p data-i18n="adminSubtitle">Boshqaruv markazi</p>
+                </div>
+              </div>
+              <button id="adminOpen" class="profile-action-pill primary" type="button" data-i18n="open">Ochish</button>
+            </article>
+
+            <article id="logoutCard" class="profile-menu-item logout-card hidden">
+              <div class="profile-menu-left">
+                <span class="profile-menu-icon logout">🚪</span>
+                <div>
+                  <strong data-i18n="logoutTitle">Log out</strong>
+                  <p data-i18n="logoutDesc">Brauzer sessiyasini tugatish</p>
+                </div>
+              </div>
+              <button id="logoutBtn" type="button" class="profile-action-pill danger" data-i18n="logout">Log out</button>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -812,7 +921,18 @@
       </div>
     </div>
 
-    <script src="/app/app.js" type="module"></script>
-    <script src="/app/manual-payment-new.js" type="module"></script>
+    <script src="./app.js" type="module"></script>
+    <script src="./manual-payment-new.js" type="module"></script>
+    <script>
+      // Fallback: force-hide loading screen after 5s if module fails to load
+      setTimeout(function() {
+        var ls = document.getElementById('loadingScreen');
+        if (ls && !ls.classList.contains('hidden')) {
+          ls.style.opacity = '0';
+          ls.style.transition = 'opacity 0.4s';
+          setTimeout(function() { ls.classList.add('hidden'); }, 420);
+        }
+      }, 7000);
+    </script>
   </body>
 </html>

@@ -1,16 +1,36 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#78350F"/>
-      <stop offset="100%" stop-color="#451A03"/>
+    <radialGradient id="abBg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#3a2a12"/>
+      <stop offset="55%" stop-color="#17161c"/>
+      <stop offset="100%" stop-color="#090b10"/>
+    </radialGradient>
+    <radialGradient id="abGlow" cx="50%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#d97706" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="abHelmet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4b5563"/>
+      <stop offset="50%" stop-color="#1f2937"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="abVisor" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#ea580c"/>
     </linearGradient>
   </defs>
-  <rect width="120" height="120" rx="26" fill="url(#b)"/>
-  <!-- Helmet / Mask shape -->
-  <path d="M40 45 C40 30 80 30 80 45 L80 65 C80 80 40 80 40 65 Z" fill="#FDE68A"/>
-  <path d="M50 55 L70 55 L70 60 L50 60 Z" fill="#451A03"/>
-  <circle cx="60" cy="70" r="5" fill="#451A03"/>
-  <text x="60" y="105" font-family="Arial Black" font-weight="900" font-size="8" fill="#FDE68A" text-anchor="middle">ARENA</text>
-  <text x="60" y="115" font-family="Arial Black" font-weight="900" font-size="8" fill="#FDE68A" text-anchor="middle">BREAKOUT</text>
+  <rect width="256" height="256" fill="url(#abBg)"/>
+  <circle cx="128" cy="128" r="108" fill="url(#abGlow)"/>
+  <path d="M128 46c-46 0-76 32-76 80v28c0 16 14 34 32 42l14 8h60l14-8c18-8 32-26 32-42v-28c0-48-30-80-76-80z" fill="url(#abHelmet)" stroke="#64748b" stroke-opacity="0.45" stroke-width="3"/>
+  <path d="M128 46c-18 0-34 4-46 12v32h92V58c-12-8-28-12-46-12z" fill="#334155" opacity="0.55"/>
+  <rect x="70" y="106" width="116" height="30" rx="10" fill="#090b10"/>
+  <rect x="78" y="114" width="42" height="14" rx="6" fill="url(#abVisor)"/>
+  <rect x="136" y="114" width="42" height="14" rx="6" fill="url(#abVisor)"/>
+  <circle cx="99" cy="121" r="4" fill="#fffbeb" opacity="0.9"/>
+  <circle cx="157" cy="121" r="4" fill="#fffbeb" opacity="0.9"/>
+  <path d="M92 162h72l-10 22h-52z" fill="#111827" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="2"/>
+  <line x1="110" y1="173" x2="146" y2="173" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="128" cy="72" r="7" fill="#fbbf24" opacity="0.85"/>
 </svg>

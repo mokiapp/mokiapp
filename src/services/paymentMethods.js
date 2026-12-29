@@ -59,11 +59,12 @@ export async function createPaymentMethod(data, updatedBy = null) {
   console.log('Insert data:', insertData);
   console.log('payment_type value:', insertData.payment_type);
   
-  const [id] = await db('payment_methods').insert(insertData);
+  const rows = await db('payment_methods').insert(insertData).returning('id');
+  const newId = rows[0]?.id ?? rows[0];
   
-  console.log('Inserted with ID:', id);
+  console.log('Inserted with ID:', newId);
   
-  const result = await getPaymentMethod(id);
+  const result = await getPaymentMethod(newId);
   console.log('Retrieved payment method:', result);
   
   return result;

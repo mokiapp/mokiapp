@@ -2,7 +2,8 @@ import express from 'express';
 import crypto from 'crypto';
 import { db } from '../db/connection.js';
 import { env, isConfiguredAdmin } from '../config/env.js';
-import { requireAdminAccess, verifyTelegramInitData, requireAdminApi, requireAdminWebApp, requireTelegramWebApp } from './auth.js';
+import { authenticateRequest, requireAdminAccess, requireAdminApi, requireAdminWebApp, requireTelegramWebApp } from './auth.js';
+import { buildClearSessionCookieHeader, isHttpsRequest, parseCookies, revokeSession, SESSION_COOKIE_NAME } from '../services/magicAuth.js';
 import { apiRateLimit, paymentRateLimit, orderRateLimit, adminRateLimit } from '../middleware/security.js';
 import { cacheMiddleware, cacheControl, invalidateCache, cacheInvalidationPatterns } from '../middleware/cache.js';
 import {
@@ -62,17 +63,14 @@ export function createApiRouter(bot, upload) {
 
       if (isMaintenance) {
         try {
-          const initData = req.header('x-telegram-init-data') || req.query.initData;
-          if (initData) {
-            const parsed = verifyTelegramInitData(initData);
-            if (parsed && !parsed.error && parsed.user) {
-              const tgId = String(parsed.user.id);
-              if (isConfiguredAdmin(tgId)) {
-                isMaintenance = false;
-              } else {
-                const adminRec = await db('admins').where({ telegram_id: tgId }).first();
-                if (adminRec) isMaintenance = false;
-              }
+          const auth = await authenticateRequest(req);
+          if (auth?.user) {
+            const tgId = String(auth.user.telegram_id);
+            if (isConfiguredAdmin(tgId)) {
+              isMaintenance = false;
+            } else {
+              const adminRec = await db('admins').where({ telegram_id: tgId }).first();
+              if (adminRec) isMaintenance = false;
             }
           }
         } catch(e) {
@@ -108,7 +106,7 @@ export function createApiRouter(bot, upload) {
   router.get('/health', async (_req, res) => {
     const healthCheck = {
       status: 'ok',
-      service: 'byzen-bot',
+      service: 'moki-bot',
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
       environment: env.nodeEnv,
@@ -147,17 +145,24 @@ export function createApiRouter(bot, upload) {
   });
 
   router.get('/config', (_req, res) => {
-    const cacheKey = 'config';
-    const cached = getCached(cacheKey);
-    if (cached) {
-      return res.json(cached);
+    res.json({
+      adminUsername: env.adminUsername,
+      botUsername: bot?.botInfo?.username || ''
+    });
+  });
+
+  router.post('/auth/logout', async (req, res, next) => {
+    try {
+      const cookies = parseCookies(req.headers.cookie);
+      const rawSession = cookies[SESSION_COOKIE_NAME];
+      if (rawSession) {
+        await revokeSession(rawSession);
+      }
+      res.setHeader('Set-Cookie', buildClearSessionCookieHeader({ secure: isHttpsRequest(req) }));
+      res.json({ success: true });
+    } catch (error) {
+      next(error);
     }
-    
-    const config = {
-      adminUsername: env.adminUsername
-    };
-    setCached(cacheKey, config);
-    res.json(config);
   });
 
   // ─── Webhook Signature Verification Helpers ─────────────────────────────
@@ -357,7 +362,7 @@ export function createApiRouter(bot, upload) {
 
       const response = await fetch(imageUrl, {
         headers: {
-          'User-Agent': 'ByZenBot/1.0',
+          'User-Agent': 'MokiBot/1.0',
           'Accept': 'image/*, image/jpeg, image/png, image/webp'
         },
         timeout: 5000 // 5 seconds max
@@ -384,6 +389,55 @@ export function createApiRouter(bot, upload) {
     }
   });
 
+  // In-memory cache for Telegram profile avatars (10 minutes)
+  const avatarCache = new Map();
+  const AVATAR_CACHE_TTL = 10 * 60 * 1000;
+
+  router.get('/me/avatar', requireTelegramWebApp, async (req, res) => {
+    try {
+      const telegramId = String(req.user.telegram_id);
+      const cached = avatarCache.get(telegramId);
+      if (cached && Date.now() - cached.at < AVATAR_CACHE_TTL) {
+        if (!cached.buffer) {
+          return res.status(404).end();
+        }
+        res.setHeader('Content-Type', cached.contentType || 'image/jpeg');
+        res.setHeader('Cache-Control', 'private, max-age=600');
+        return res.send(cached.buffer);
+      }
+
+      if (!bot?.telegram?.getUserProfilePhotos || !bot?.telegram?.getFileLink) {
+        return res.status(404).end();
+      }
+
+      const photos = await bot.telegram.getUserProfilePhotos(Number(telegramId), 0, 1);
+      const photoSizes = photos?.photos?.[0];
+      if (!photoSizes || !photoSizes.length) {
+        avatarCache.set(telegramId, { at: Date.now(), buffer: null });
+        return res.status(404).end();
+      }
+
+      // Pick a medium size (around 160-320px) for fast loading
+      const chosen = photoSizes[Math.min(1, photoSizes.length - 1)];
+      const fileLink = await bot.telegram.getFileLink(chosen.file_id);
+      const imgResp = await fetch(String(fileLink));
+      if (!imgResp.ok) {
+        avatarCache.set(telegramId, { at: Date.now(), buffer: null });
+        return res.status(404).end();
+      }
+
+      const contentType = imgResp.headers.get('content-type') || 'image/jpeg';
+      const buffer = Buffer.from(await imgResp.arrayBuffer());
+      avatarCache.set(telegramId, { at: Date.now(), buffer, contentType });
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'private, max-age=600');
+      return res.send(buffer);
+    } catch (error) {
+      return res.status(404).end();
+    }
+  });
+
   router.get('/me', requireTelegramWebApp, async (req, res, next) => {
     try {
       const telegramId = String(req.user.telegram_id);
@@ -393,7 +447,8 @@ export function createApiRouter(bot, upload) {
       res.json({
         user: req.user,
         isAdmin,
-        theme: req.user.theme || 'dark'
+        theme: req.user.theme || 'dark',
+        authMethod: req.authMethod || 'telegram'
       });
     } catch (error) {
       console.error('/me endpoint error:', error);
@@ -656,7 +711,7 @@ export function createApiRouter(bot, upload) {
           order_id: orderId,
           card_info: JSON.stringify({
             cardNumber: chosenCard.card_number,
-            cardHolder: chosenCard.card_holder || 'BYZEN',
+            cardHolder: chosenCard.card_holder || 'MOKI',
             bank: chosenCard.bank_name,
             card_last4: cardLast4
           }),
@@ -674,7 +729,7 @@ export function createApiRouter(bot, upload) {
         unique_amount: uniqueAmount,
         card_number: chosenCard.card_number || `**** **** **** ${cardLast4}`,
         card_label: chosenCard.name || `Karta *${cardLast4}`,
-        card_holder: chosenCard.card_holder || 'BYZEN',
+        card_holder: chosenCard.card_holder || 'MOKI',
         bank_name: chosenCard.bank_name || '',
         expires_at: expiresAt
       });
@@ -810,6 +865,41 @@ export function createApiRouter(bot, upload) {
   const admin = express.Router();
   admin.use(adminRateLimit);
   admin.use(requireAdminAccess);
+
+    // START CONFIG
+  admin.get('/start-config', async (req, res, next) => {
+    try {
+      const config = await db('start_config').first() || {};
+      res.json(config);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.put('/start-config', async (req, res, next) => {
+    try {
+      const existing = await db('start_config').first();
+      const payload = {
+        welcome_text: req.body.welcome_text,
+        channel_url: req.body.channel_url,
+        channel_button_text: req.body.channel_button_text,
+        primary_button_text: req.body.primary_button_text
+      };
+      
+      if (req.body.image_url !== undefined) {
+        payload.image_url = req.body.image_url;
+      }
+      
+      if (existing) {
+        await db('start_config').where({ id: existing.id }).update(payload);
+      } else {
+        await db('start_config').insert(payload);
+      }
+      res.json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   admin.get('/me', (req, res) => {
     res.json({
@@ -961,7 +1051,7 @@ export function createApiRouter(bot, upload) {
       
       await updateCardInfo(paymentMethod, {
         cardNumber,
-        cardHolder: cardHolder || 'BYZEN',
+        cardHolder: cardHolder || 'MOKI',
         bank: bank || (paymentMethod === 'manual' ? 'Uzcard' : 'Humo')
       });
       
@@ -989,7 +1079,10 @@ export function createApiRouter(bot, upload) {
     } catch (error) {
       next(error);
     }
-  });admin.get('/payment-methods', async (req, res, next) => {
+  
+    });
+
+    admin.get('/payment-methods', async (req, res, next) => {
     try {
       const { active_only } = req.query;
       const methods = await getPaymentMethods(active_only !== 'false');
@@ -1288,14 +1381,15 @@ export function createApiRouter(bot, upload) {
       }
 
       // Add admin
-      const [id] = await db('admins').insert({
+      const adminRows = await db('admins').insert({
         telegram_id: String(telegramId),
         added_by: req.adminRecord?.id || null,
         created_at: db.fn.now()
-      });
+      }).returning('id');
+      const newAdminId = adminRows[0]?.id ?? adminRows[0];
 
-      console.log('Admin added successfully:', { id, telegram_id: telegramId });
-      res.status(201).json({ id, telegram_id: telegramId });
+      console.log('Admin added successfully:', { id: newAdminId, telegram_id: telegramId });
+      res.status(201).json({ id: newAdminId, telegram_id: telegramId });
     } catch (error) {
       console.error('Error adding admin:', error);
       next(error);
@@ -1750,6 +1844,128 @@ admin.get('/categories', async (_req, res, next) => {
     }
   });
 
+    // ??? USERS admin routes ???
+  admin.get('/users', async (req, res, next) => {
+    try {
+      const { limit = 50, offset = 0, search, banned } = req.query;
+      let query = db('users').select('*').orderBy('created_at', 'desc');
+      if (search) {
+        const searchPattern = '%' + String(search).toLowerCase() + '%';
+        query = query.where(function() {
+          this.whereRaw('LOWER(username) LIKE ?', [searchPattern])
+              .orWhereRaw('LOWER(telegram_id) LIKE ?', [searchPattern])
+              .orWhereRaw('LOWER(COALESCE(first_name, \'\')) LIKE ?', [searchPattern])
+              .orWhereRaw('LOWER(COALESCE(last_name, \'\')) LIKE ?', [searchPattern]);
+        });
+      }
+      if (banned === 'true') query = query.where({ banned: true });
+      if (banned === 'false') query = query.where({ banned: false });
+      const users = await query.limit(Number(limit)).offset(Number(offset));
+      res.json(users);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.get('/users/:id', async (req, res, next) => {
+    try {
+      const user = await db('users').where({ id: req.params.id }).first();
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      res.json(user);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.patch('/users/:id/ban', async (req, res, next) => {
+    try {
+      const { reason } = req.body;
+      await db('users').where({ id: req.params.id }).update({ banned: true, ban_reason: reason || null, updated_at: db.fn.now() });
+      res.json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.patch('/users/:id/unban', async (req, res, next) => {
+    try {
+      await db('users').where({ id: req.params.id }).update({ banned: false, ban_reason: null, updated_at: db.fn.now() });
+      res.json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.patch('/users/:id/balance', async (req, res, next) => {
+    try {
+      const { amount } = req.body;
+      const user = await db('users').where({ id: req.params.id }).first();
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      await db('users').where({ id: req.params.id }).update({ balance: Number(amount), updated_at: db.fn.now() });
+      res.json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.post('/users/bulk-ban', async (req, res, next) => {
+    try {
+      const { ids, reason } = req.body;
+      await db('users').whereIn('id', ids).update({ banned: true, ban_reason: reason || 'Bulk ban', updated_at: db.fn.now() });
+      res.json({ success: true, count: ids.length });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.post('/users/bulk-unban', async (req, res, next) => {
+    try {
+      const { ids } = req.body;
+      await db('users').whereIn('id', ids).update({ banned: false, ban_reason: null, updated_at: db.fn.now() });
+      res.json({ success: true, count: ids.length });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  admin.post('/users/bulk-delete', async (req, res, next) => {
+    try {
+      const { ids } = req.body;
+      await db('users').whereIn('id', ids).delete();
+      res.json({ success: true, count: ids.length });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // ??? ORDERS admin route ???
+  admin.get('/orders', async (req, res, next) => {
+    try {
+      const { limit = 50, offset = 0, status, userId } = req.query;
+      let query = db('orders').select('orders.*', 'users.username', 'products.name as product_name')
+        .leftJoin('users', 'orders.user_id', 'users.id')
+        .leftJoin('products', 'orders.product_id', 'products.id')
+        .orderBy('orders.created_at', 'desc');
+      if (status) query = query.where('orders.status', status);
+      if (userId) query = query.where('orders.user_id', userId);
+      const orders = await query.limit(Number(limit)).offset(Number(offset));
+      res.json(orders);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // ??? ADMIN LOGS ???
+  admin.get('/logs', async (req, res, next) => {
+    try {
+      const { limit = 100, offset = 0 } = req.query;
+      const logs = await getAdminLogs({ limit: Number(limit), offset: Number(offset) });
+      res.json(logs);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // Analytics endpoints
   admin.get('/analytics/dashboard', async (_req, res, next) => {
     try {
@@ -1867,4 +2083,8 @@ admin.get('/categories', async (_req, res, next) => {
 
   return router;
 }
+
+
+
+
 

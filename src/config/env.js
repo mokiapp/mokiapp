@@ -17,10 +17,13 @@ function listEnv(name) {
     .filter(Boolean);
 }
 
+const rawPublicUrl = process.env.PUBLIC_URL || `http://localhost:${numberEnv('PORT', 3000)}`;
+const cleanPublicUrl = rawPublicUrl.trim().replace(/\/+$/, '').replace(/\/app$/i, '');
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: numberEnv('PORT', 3000),
-  publicUrl: process.env.PUBLIC_URL || `http://localhost:${numberEnv('PORT', 3000)}`,
+  publicUrl: cleanPublicUrl,
   botToken: process.env.BOT_TOKEN || '',
   adminTelegramIds: listEnv('ADMIN_TELEGRAM_IDS'),
   adminApiToken: process.env.ADMIN_API_TOKEN || '',
@@ -37,8 +40,8 @@ export const env = {
   paymentInstructions: process.env.PAYMENT_INSTRUCTIONS || 'Send payment proof. Admin will approve your deposit.',
   startFlow: {
     imageUrl: process.env.START_IMAGE_URL || '',
-    welcomeText: process.env.START_WELCOME_TEXT || 'Welcome to Byzen.\nBuy products quickly and conveniently through our Mini App.',
-    channelUrl: process.env.START_CHANNEL_URL || '',
+    welcomeText: process.env.START_WELCOME_TEXT || 'Welcome to MOKI.\nBuy products quickly and conveniently through our bot.',
+    channelUrl: process.env.START_CHANNEL_URL || 'https://t.me/mokiappshop',
     channelButtonText: process.env.START_CHANNEL_BUTTON_TEXT || '📢 Yangiliklar kanali',
     primaryButtonText: process.env.START_PRIMARY_BUTTON_TEXT || '🛍 Xaridni boshlash'
   },

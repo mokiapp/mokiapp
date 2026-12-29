@@ -13,7 +13,22 @@ export async function getUserById(id) {
 export async function ensureUser(from, startPayload) {
   const telegramId = String(from.id);
   const existing = await getUserByTelegramId(telegramId);
-  if (existing) return existing;
+  if (existing) {
+    const updateData = {};
+    const nextFirstName = typeof from.first_name === 'string' ? from.first_name.trim() : null;
+    const nextLastName = typeof from.last_name === 'string' ? from.last_name.trim() : null;
+    if (from.username && from.username !== existing.username) updateData.username = from.username;
+    if (nextFirstName && nextFirstName !== existing.first_name) updateData.first_name = nextFirstName;
+    if (nextLastName !== null && nextLastName !== (existing.last_name || '')) {
+      updateData.last_name = nextLastName || null;
+    }
+    if (Object.keys(updateData).length > 0) {
+      updateData.updated_at = db.fn.now();
+      await db('users').where({ id: existing.id }).update(updateData);
+      return { ...existing, ...updateData };
+    }
+    return existing;
+  }
 
   const referrer = startPayload
     ? await db('users').where({ referral_code: startPayload }).first()
@@ -26,6 +41,7 @@ export async function ensureUser(from, startPayload) {
     telegram_id: telegramId,
     username: from.username || null,
     first_name: from.first_name || null,
+    last_name: from.last_name || null,
     referral_code: referralCode,
     referred_by: referrer?.id || null
   }).returning('id');

@@ -25,6 +25,7 @@ export function getRedis() {
 function createMockRedis() {
   const cache = new Map();
   return {
+    ping: () => 'PONG',
     get: (key) => cache.get(key) || null,
     set: (key, value, ...args) => {
       cache.set(key, value);

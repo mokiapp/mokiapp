@@ -3,8 +3,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { env } from '../config/env.js';
-import { verifyTelegramInitData } from '../api/auth.js';
-import { ensureUser } from '../services/users.js';
+import { requireTelegramWebApp } from '../api/auth.js';
 import { PaymentMethod } from '../models/PaymentMethod.js';
 import { db } from '../db/connection.js';
 import { nanoid } from 'nanoid';
@@ -44,11 +43,10 @@ export default function manualPaymentRouter(bot) {
     }
   });
 
-  router.post('/manual-deposit', upload.single('receipt_image'), async (req, res) => {
+  router.post('/manual-deposit', requireTelegramWebApp, upload.single('receipt_image'), async (req, res) => {
     try {
       const { card_id, amount } = req.body;
       const file = req.file;
-      const initData = req.headers['x-telegram-init-data'] || '';
 
       if (!file) return res.status(400).json({ error: 'Chek rasmi yuklanmadi' });
 
@@ -62,34 +60,38 @@ export default function manualPaymentRouter(bot) {
       const card = cards.find(c => c.id == card_id);
       if (!card) return res.status(400).json({ error: 'Karta topilmadi' });
 
-      const parsedAuth = verifyTelegramInitData(initData);
-      if (!parsedAuth || !parsedAuth.user) {
-        return res.status(401).json({ error: "Avtorizatsiyadan o'tilmadi" });
-      }
-      const telegramUser = parsedAuth.user;
-      const user = await ensureUser(telegramUser);
+      const user = req.user;
+      const telegramUser = req.telegramUser || {
+        id: Number(user.telegram_id),
+        username: user.username,
+        first_name: user.first_name
+      };
 
       // Build public URL for the uploaded receipt
       const receiptPublicUrl = `${env.publicUrl.replace(/\/$/, '')}/uploads/${file.filename}`;
 
       // Save deposit to the `deposits` table (NEW system used by admin panel)
-      const [deposit] = await db('deposits')
-        .insert({
-          user_id: user.id,
-          amount: amountNum,
-          currency: env.currency || 'UZS',
-          payment_method: 'manual',
-          status: 'pending',
-          receipt_image: receiptPublicUrl,
-          card_info: JSON.stringify({
-            cardNumber: card.cardNumber,
-            cardHolder: card.cardHolder || 'BYZEN',
-            bank: card.bankName
-          }),
-          created_at: new Date(),
-          updated_at: new Date()
-        })
-        .returning('*');
+      const depositData = {
+        user_id: user.id,
+        amount: amountNum,
+        payment_method: 'manual',
+        status: 'pending',
+        receipt_image: receiptPublicUrl,
+        card_info: JSON.stringify({
+          cardNumber: card.cardNumber,
+          cardHolder: card.cardHolder || 'MOKI',
+          bank: card.bankName
+        }),
+        created_at: new Date(),
+        updated_at: new Date()
+      };
+
+      if (await db.schema.hasColumn('deposits', 'currency')) {
+        depositData.currency = env.currency || 'UZS';
+      }
+
+      const rows = await db('deposits').insert(depositData).returning('*');
+      const deposit = rows && rows[0] ? rows[0] : null;
 
       const depositId = deposit?.id || (await db('deposits').where({ user_id: user.id }).orderBy('created_at', 'desc').first())?.id;
 

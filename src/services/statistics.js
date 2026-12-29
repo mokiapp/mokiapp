@@ -133,15 +133,22 @@ export async function getRevenueByDate(period = 'daily') {
   
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
+
+  const clientName = String(db.client?.config?.client || '').toLowerCase();
+  const isSqlite = clientName.includes('sqlite');
+  const sqliteFormat = dateFormat === 'YYYY-MM' ? '%Y-%m' : '%Y-%m-%d';
+  const dateExpr = isSqlite
+    ? `strftime('${sqliteFormat}', created_at)`
+    : `to_char(created_at, '${dateFormat}')`;
   
   const revenue = await db('orders')
-    .select(db.raw(`to_char(created_at, '${dateFormat}') as date`))
+    .select(db.raw(`${dateExpr} as date`))
     .select(db.raw('SUM(amount) as revenue'))
     .select(db.raw('COUNT(*) as orders'))
     .whereIn('status', ['completed', 'success'])
     .where('created_at', '>=', startDate)
-    .groupByRaw(`to_char(created_at, '${dateFormat}')`)
-    .orderByRaw(`to_char(created_at, '${dateFormat}') ASC`);
+    .groupByRaw(dateExpr)
+    .orderByRaw(`${dateExpr} ASC`);
   
   await cacheSet(cacheKey, revenue, 300);
   return revenue;

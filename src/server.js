@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApiRouter } from './api/routes.js';
+import { createMagicAuthRouter } from './routes/magic-auth.route.js';
 import multer from 'multer';
 import fs from 'fs';
 import crypto from 'crypto';
@@ -74,7 +75,9 @@ export function createServer(bot) {
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
       imgSrc: ["'self'", "data:", "https://*", "http://*"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      connectSrc: ["'self'", "https://*", "http://localhost:*", "ws://localhost:*"],
+      connectSrc: ["'self'", "https://*", "wss://*", "http://localhost:*", "ws://localhost:*"],
+      manifestSrc: ["'self'"],
+      workerSrc: ["'self'"],
     }
   }
 }));
@@ -90,7 +93,7 @@ export function createServer(bot) {
       // Prevent caching for HTML, JS, CSS to avoid localtunnel/Telegram caching issues
       if (filePath.match(/\.(html|js|css)$/)) {
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-      } else if (filePath.match(/\.(png|jpg|jpeg|gif|webp|svg)$/)) {
+      } else if (filePath.match(/\.(png|jpg|jpeg|gif|webp|avif|svg)$/)) {
         res.setHeader('Cache-Control', 'public, max-age=2592000'); // 30 days
       }
     }
@@ -106,19 +109,43 @@ export function createServer(bot) {
   });
 
   app.use('/api', apiLimiter, createApiRouter(bot, upload));
+  app.use(createMagicAuthRouter(bot));
   
+  // Redirect duplicate /app/app root paths without breaking /app/app.js
+  app.use((req, res, next) => {
+    if (req.path === '/app/app' || req.path === '/app/app/') {
+      return res.redirect(301, '/app');
+    }
+    next();
+  });
+
   const distPath = path.join(__dirname, '..', 'dist');
   const publicPath = path.join(__dirname, '..', 'public');
   
   if (fs.existsSync(distPath)) {
     logger.info('Serving static files from dist/ (Vite build)');
     app.use('/app', express.static(distPath, staticOptions));
+    app.use(express.static(distPath, staticOptions));
   } else {
     logger.info('Serving static files from public/ (Development mode)');
     app.use('/app', express.static(publicPath, staticOptions));
+    app.use(express.static(publicPath, staticOptions));
   }
   
   app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads'), staticOptions));
+  app.use('/img', express.static(path.join(__dirname, '..', 'public', 'img'), staticOptions));
+
+  app.get('/manifest.json', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.type('application/manifest+json');
+    res.sendFile(path.join(publicPath, 'manifest.json'));
+  });
+
+  app.get('/sw.js', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.type('application/javascript');
+    res.sendFile(path.join(publicPath, 'sw.js'));
+  });
 
   app.get('/', (_req, res) => {
     res.redirect('/app');

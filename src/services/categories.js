@@ -37,7 +37,7 @@ export async function setCategoryIconUrl(categoryId, iconUrl) {
 }
 
 export async function createCategory(data) {
-  const [id] = await db('categories').insert({
+  const [row] = await db('categories').insert({
     id: data.id,
     name: data.name,
     icon: data.icon || '🎮',
@@ -48,7 +48,7 @@ export async function createCategory(data) {
   // Clear category cache
   await cacheDelete(generateCacheKey('categories', 'all'));
 
-  return db('categories').where({ id }).first();
+  return row || await db('categories').where({ id: data.id }).first();
 }
 
 export async function updateCategory(categoryId, data) {

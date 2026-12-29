@@ -4,6 +4,7 @@
  */
 
 import request from 'supertest';
+import { jest, describe, beforeAll, test, expect } from '@jest/globals';
 import { createServer } from '../src/server.js';
 
 describe('Health Check API', () => {
@@ -23,7 +24,7 @@ describe('Health Check API', () => {
     
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty('status');
-    expect(response.body).toHaveProperty('service', 'byzen-bot');
+    expect(response.body).toHaveProperty('service', 'moki-bot');
     expect(response.body).toHaveProperty('timestamp');
     expect(response.body).toHaveProperty('uptime');
     expect(response.body).toHaveProperty('checks');

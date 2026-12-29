@@ -10,12 +10,12 @@ import { adminMenu, mainMenu } from './keyboards.js';
 import { sendStartMessage, validateStartFlowConfig } from './start.js';
 import { setCategoryImage } from '../services/categoryImages.js';
 import { setBotInstance as setNotificationBotInstance, notifyUserAboutDeposit } from '../services/notifications.js';
+import { sendMagicLoginMessage } from '../services/magicAuth.js';
 
 const pending = new Map();
 
 export function createBot() {
   const bot = new Telegraf(env.botToken);
-  const webAppUrl = `${env.publicUrl.replace(/\/$/, '')}/app`;
 
   // Set bot instance for notifications
   setBotInstance(bot);
@@ -33,14 +33,32 @@ export function createBot() {
     // console.log('From ID:', ctx.from?.id);
     
     if (ctx.from) {
-      const payload = ctx.message?.text?.startsWith('/start ') ? ctx.message.text.split(' ')[1] : null;
+      const rawPayload = ctx.message?.text?.startsWith('/start ') ? ctx.message.text.split(' ')[1] : null;
+      const payload = rawPayload ? rawPayload.replace(/^ref_/, '') : null;
       ctx.state.user = await ensureUser(ctx.from, payload);
     }
     return next();
   });
 
+  async function handleMagicLoginRequest(ctx, redirectTo = '/app') {
+    const user = ctx.state.user || (await ensureUser(ctx.from));
+    if (user?.banned) {
+      return ctx.reply('🚫 Sizning hisobingiz bloklangan.');
+    }
+    await sendMagicLoginMessage({
+      telegram: ctx.telegram,
+      chatId: ctx.chat?.id || ctx.from.id,
+      user,
+      redirectTo
+    });
+  }
+
   bot.start(async (ctx) => {
-    await sendStartMessage(ctx, webAppUrl);
+    await sendStartMessage(ctx);
+  });
+
+  bot.command(['login', 'site'], async (ctx) => {
+    await handleMagicLoginRequest(ctx, '/app');
   });
 
   // Admin command - add this before other commands to ensure it's registered
@@ -202,10 +220,34 @@ export function createBot() {
     }
   });
 
+  bot.action('auth:magic_login', async (ctx) => {
+    try {
+      await ctx.answerCbQuery();
+      await handleMagicLoginRequest(ctx, '/app');
+    } catch (error) {
+      console.error('Error in auth:magic_login action:', error);
+      await ctx.reply('❌ Kirish havolasini yaratishda xatolik yuz berdi: ' + error.message);
+    }
+  });
+
+  bot.action('auth:magic_admin', async (ctx) => {
+    try {
+      await ctx.answerCbQuery();
+      if (!(await isAdmin(ctx.from.id))) {
+        return ctx.reply('❌ Siz admin emassiz.');
+      }
+      await ensureAdmin(ctx.from.id);
+      await handleMagicLoginRequest(ctx, '/app#admin');
+    } catch (error) {
+      console.error('Error in auth:magic_admin action:', error);
+      await ctx.reply('❌ Admin kirish havolasini yaratishda xatolik yuz berdi: ' + error.message);
+    }
+  });
+
   bot.action('menu:home', async (ctx) => {
     try {
       await ctx.answerCbQuery();
-      await ctx.editMessageText('✨byzen Botga xush kelibsiz! Kerakli bo\'limni tanlang:', mainMenu(webAppUrl));
+      await ctx.editMessageText('✨ MOKI botiga xush kelibsiz! Kerakli bo\'limni tanlang:', mainMenu());
     } catch (error) {
       console.error('Error in menu:home action:', error);
     }
@@ -602,7 +644,7 @@ export function createBot() {
         const fileUrl = `https://api.telegram.org/file/bot${env.botToken}/${file.file_path}`;
         await setCategoryImage(state.categoryId, fileUrl);
         pending.delete(ctx.from.id);
-        return ctx.reply('✅ Kategoriya rasm muvaffaqiyatli yuklandi!\n\nWeb Appda yangilang.');
+        return ctx.reply('✅ Kategoriya rasm muvaffaqiyatli yuklandi!\n\nSaytda yangilang.');
       }
 
       // Start image upload
@@ -616,7 +658,7 @@ export function createBot() {
         } else {
           await db('start_config').insert({
             image_url: fileId,
-            welcome_text: 'Welcome to Byzen.\nBuy products quickly and conveniently through our Mini App.',
+            welcome_text: 'Welcome to MOKI.\nBuy products quickly and conveniently through our bot.',
             channel_button_text: '📢 Yangiliklar kanali',
             primary_button_text: '🛍 Xaridni boshlash'
           });
@@ -744,10 +786,9 @@ export function createBot() {
     try {
       await ctx.answerCbQuery();
       if (!(await isAdmin(ctx.from.id))) return;
-      const webAppUrl = `${env.publicUrl.replace(/\/$/, '')}/app#admin`;
       await ctx.editMessageText(
         'Admin panel ochildi. Pastki menyudan kerakli bo\'limni tanlang:',
-        adminMenu(webAppUrl).reply_markup
+        adminMenu().reply_markup
       );
     } catch (error) {
       console.error('Error in admin:back:', error);
@@ -932,8 +973,7 @@ async function showAdmin(ctx) {
   }
   
   await ensureAdmin(ctx.from.id);
-  const webAppUrl = `${env.publicUrl.replace(/\/$/, '')}/app#admin`;
-  await ctx.reply('Admin panel ochildi. Pastki menyudan kerakli bo\'limni tanlang:', adminMenu(webAppUrl));
+  await ctx.reply('Admin panel ochildi. Pastki menyudan kerakli bo\'limni tanlang:', adminMenu());
 }
 
 async function isAdmin(telegramId) {

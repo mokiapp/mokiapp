@@ -409,6 +409,7 @@ button {
 
 .app-shell {
   width: 100%;
+  max-width: 480px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-5) 120px;
   position: relative;
@@ -779,13 +780,14 @@ p {
 }
 
 .category-card {
-  min-height: 200px;
-  padding: var(--space-5);
-  text-align: left;
+  min-height: 132px;
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   cursor: pointer;
   transition: all 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
   position: relative;
@@ -2578,6 +2580,62 @@ p {
   box-shadow: var(--shadow-glow), var(--shadow-lg);
 }
 
+.guest-login-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(106, 92, 255, 0.35);
+  background: linear-gradient(135deg, rgba(106, 92, 255, 0.14), rgba(75, 61, 255, 0.08));
+}
+
+.guest-login-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guest-login-info strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.guest-login-info p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.guest-login-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--gradient-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.logout-card {
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+@media (max-width: 420px) {
+  .guest-login-banner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}
+
 .bottom-nav {
   position: fixed;
   left: 50%;
@@ -3657,9 +3715,10 @@ button.small { padding: 7px 12px; font-size: 12px; }
 
 @media (min-width: 680px) {
   .app-shell {
+    max-width: 480px;
     padding-top: 28px;
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 20px;
+    padding-right: 20px;
   }
 
   .category-grid {
@@ -3680,7 +3739,7 @@ button.small { padding: 7px 12px; font-size: 12px; }
   }
 
   .bottom-nav {
-    width: min(580px, calc(100% - 40px));
+    width: min(440px, calc(100% - 32px));
     bottom: 20px;
   }
 }
@@ -3688,13 +3747,14 @@ button.small { padding: 7px 12px; font-size: 12px; }
 @media (min-width: 1024px) {
   .app-shell {
     width: 100%;
-    padding-top: 32px;
-    padding-left: 32px;
-    padding-right: 32px;
+    max-width: 480px;
+    padding-top: 28px;
+    padding-left: 20px;
+    padding-right: 20px;
   }
 
   .category-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .product-grid {
@@ -3702,12 +3762,12 @@ button.small { padding: 7px 12px; font-size: 12px; }
   }
 
   .bottom-nav {
-    width: min(640px, calc(100% - 48px));
+    width: min(440px, calc(100% - 32px));
     bottom: 24px;
   }
 
   dialog {
-    width: min(520px, calc(100% - 40px));
+    width: min(440px, calc(100% - 32px));
   }
 }
 
@@ -4083,6 +4143,12 @@ button.small { padding: 7px 12px; font-size: 12px; }
   overflow-x: hidden;
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.screen > * {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .screen::-webkit-scrollbar {
@@ -9516,4 +9582,2403 @@ body.tg-webapp-active .game-header {
 }
 body.tg-webapp-active #backToCategories {
     display: none !important;
+}
+
+/* ===== Compact 3-column square game category grid ===== */
+#homeCategories.category-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px 12px !important;
+  padding: 6px 0 12px !important;
+}
+
+#homeCategories .category-card {
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  text-align: center !important;
+  overflow: visible !important;
+  transform: none;
+  transition: transform 180ms ease !important;
+}
+
+#homeCategories .category-card::before,
+#homeCategories .category-card::after {
+  display: none !important;
+}
+
+#homeCategories .category-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+#homeCategories .category-card:active {
+  transform: scale(0.96) !important;
+}
+
+#homeCategories .category-icon {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: linear-gradient(145deg, #1b2447 0%, #101833 100%) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+  overflow: hidden !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  position: relative !important;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
+}
+
+#homeCategories .category-icon::before,
+#homeCategories .category-icon::after {
+  display: none !important;
+}
+
+#homeCategories .category-card:hover .category-icon {
+  transform: scale(1.03) !important;
+  border-color: rgba(106, 92, 255, 0.65) !important;
+  box-shadow: 0 12px 26px rgba(106, 92, 255, 0.32), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+#homeCategories .category-icon-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 20px !important;
+  display: block !important;
+}
+
+#homeCategories .category-icon svg {
+  width: 48% !important;
+  height: 48% !important;
+}
+
+#homeCategories .category-card strong {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.35px !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.92) !important;
+  background: none !important;
+  filter: none !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  animation: none !important;
+}
+
+html[data-theme="light"] #homeCategories .category-card strong {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+/* ===== Responsive Admin Panel (Laptop + Mobile) ===== */
+.admin-logs-terminal {
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  max-height: 62vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.admin-log-line {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.admin-log-line:last-child {
+  border-bottom: none;
+}
+
+#adminView {
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+#adminView .admin-header {
+  gap: 12px;
+  min-height: 66px;
+  box-sizing: border-box;
+}
+
+#adminView .admin-tabbar-wrap {
+  top: 66px;
+  box-sizing: border-box;
+}
+
+#adminView .admin-tabbar {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+#adminView .admin-content {
+  min-width: 0;
+  padding: 14px 12px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+#adminView .admin-stats-grid,
+#adminView .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#adminView .stat-card .stat-value {
+  font-size: clamp(18px, 4.5vw, 24px);
+  word-break: break-word;
+}
+
+#adminView .admin-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#adminView .admin-form {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#adminView .admin-row {
+  gap: 10px;
+}
+
+#adminView .admin-row > div:not(.button-group):not(.row-checkbox) {
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+#adminView .admin-row img {
+  max-width: 100%;
+  height: auto;
+}
+
+#adminView canvas {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+@media (max-width: 380px) {
+  #adminView .admin-stats-grid,
+  #adminView .stats-grid,
+  #adminView .admin-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Laptop / Desktop Admin Dashboard Layout */
+@media (min-width: 900px) {
+  body.admin-open .app-shell {
+    max-width: 1400px !important;
+    width: 100% !important;
+    padding: 20px 24px 36px !important;
+    box-sizing: border-box;
+  }
+
+  body.admin-open #adminView.active {
+    display: grid !important;
+    grid-template-columns: 236px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 18px 22px;
+    align-items: start;
+    min-height: calc(100vh - 56px);
+    background: transparent;
+    padding-bottom: 24px;
+  }
+
+  body.admin-open #adminView .admin-header {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 16px;
+    z-index: 120;
+    border-radius: 18px;
+    padding: 16px 22px;
+    border: 1px solid rgba(106, 92, 255, 0.2);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+
+  body.admin-open #adminView .admin-tabbar-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    position: sticky;
+    top: 104px;
+    z-index: 90;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(145deg, var(--surface-secondary), var(--surface-tertiary));
+    padding: 10px;
+    max-height: calc(100vh - 124px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  }
+
+  body.admin-open #adminView .admin-tabbar {
+    flex-direction: column;
+    overflow-x: visible;
+    padding: 0;
+    gap: 4px;
+  }
+
+  body.admin-open #adminView .admin-tab-btn {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+
+  body.admin-open #adminView .admin-content {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 4px 0 24px;
+    gap: 16px;
+    overflow-x: visible;
+  }
+
+  body.admin-open #adminView .admin-section-title {
+    font-size: 19px;
+    margin-bottom: 6px;
+  }
+
+  body.admin-open #adminView .admin-filters {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  body.admin-open #adminView .admin-form {
+    max-width: 720px;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  body.admin-open #adminView .admin-row {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-radius: 14px;
+  }
+
+  body.admin-open #adminView .admin-row .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  body.admin-open #adminView .admin-row .ghost,
+  body.admin-open #adminView .admin-row .primary {
+    flex: 0 0 auto;
+  }
+
+  body.admin-open #adminView .admin-logs-terminal {
+    font-size: 13px;
+    padding: 18px;
+    max-height: 68vh;
+  }
+}
+
+@media (min-width: 1120px) {
+  body.admin-open #adminView .admin-stats-grid,
+  body.admin-open #adminView .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Mobile polish when admin is open */
+@media (max-width: 899px) {
+  body.admin-open .app-shell {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+
+  body.admin-open #adminView.active {
+    min-height: 100vh;
+    padding-bottom: 24px;
+  }
+
+  body.admin-open #adminView .admin-header {
+    padding: 12px 14px;
+    border-radius: 0;
+  }
+
+  body.admin-open #adminView .admin-header-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  body.admin-open #adminView .admin-header-title {
+    font-size: 16px;
+  }
+
+  body.admin-open #adminView .admin-back-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  body.admin-open #adminView .admin-logs-terminal {
+    font-size: 11.5px;
+    padding: 10px 12px;
+  }
+
+  body.admin-open #adminView .admin-row .button-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+}
+
+/* Light theme readability for Admin Panel */
+html[data-theme="light"] #adminView .admin-header-title {
+  background: none;
+  -webkit-text-fill-color: #0f172a;
+  color: #0f172a;
+}
+
+html[data-theme="light"] #adminView .admin-back-btn {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+html[data-theme="light"] body.admin-open #adminView .admin-tabbar-wrap,
+html[data-theme="light"] #adminView .admin-tabbar-wrap {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+/* ===== Premium Home Screen Redesign (BuyPin-inspired) ===== */
+#homeView .home-profile-header {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 6px 2px 14px !important;
+  margin-bottom: 4px !important;
+  gap: 12px !important;
+}
+
+#homeView .home-profile-avatar {
+  width: 44px !important;
+  height: 44px !important;
+  border: 2px solid rgba(99, 102, 241, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18), 0 6px 18px rgba(37, 99, 235, 0.25) !important;
+}
+
+#homeView .home-profile-info h3 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px !important;
+  margin: 0 !important;
+}
+
+#homeView .home-profile-info p {
+  font-size: 12px !important;
+  opacity: 0.72;
+  margin: 2px 0 0 !important;
+}
+
+#homeView .home-balance-card {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 58%, #6d28d9 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 22px !important;
+  padding: 18px 18px 16px !important;
+  margin-bottom: 12px !important;
+  box-shadow: 0 16px 38px rgba(59, 130, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+#homeView .home-balance-card::before {
+  content: '' !important;
+  position: absolute !important;
+  top: -45% !important;
+  right: -20% !important;
+  width: 65% !important;
+  height: 150% !important;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 65%) !important;
+  pointer-events: none !important;
+}
+
+#homeView .home-balance-label {
+  display: block;
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+
+#homeView .home-balance-amount {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+#homeView .home-balance-amount span:first-child {
+  font-size: 31px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.6px !important;
+  font-variant-numeric: tabular-nums;
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.18) !important;
+}
+
+#homeView .home-balance-currency {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.82) !important;
+  text-transform: lowercase !important;
+  letter-spacing: 0.1px !important;
+}
+
+#homeView .home-balance-actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#homeView .home-balance-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+#homeView .home-balance-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+#homeView .home-balance-btn:active {
+  transform: scale(0.97);
+}
+
+#homeView .home-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+#homeView .home-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+#homeView .home-quick-pill svg {
+  color: #818cf8;
+  flex-shrink: 0;
+}
+
+#homeView .home-quick-pill:hover {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(99, 102, 241, 0.45);
+  transform: translateY(-1px);
+}
+
+#homeView .home-quick-pill:active {
+  transform: scale(0.98);
+}
+
+.home-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.home-filter-pill {
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.home-filter-pill:hover {
+  color: #ffffff;
+}
+
+.home-filter-pill.active {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+}
+
+/* Subtle glossy glass sheen on game category tiles */
+#homeCategories .category-icon::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 42%) !important;
+  pointer-events: none !important;
+}
+
+/* Sleeker floating bottom navigation dock (BuyPin capsule style) */
+.bottom-nav {
+  bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
+  width: min(420px, calc(100% - 28px)) !important;
+  padding: 6px !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(13, 19, 36, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.bottom-nav .nav-item {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 52px !important;
+  padding: 8px 6px !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.58) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1px !important;
+  text-transform: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+  transition: background 180ms ease, color 180ms ease, transform 140ms ease, box-shadow 180ms ease !important;
+}
+
+.bottom-nav .nav-item::before,
+.bottom-nav .nav-item::after {
+  display: none !important;
+}
+
+.bottom-nav .nav-item svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
+  opacity: 0.72 !important;
+  transition: opacity 180ms ease, transform 180ms ease !important;
+}
+
+.bottom-nav .nav-item span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.1;
+}
+
+.bottom-nav .nav-item:hover {
+  color: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.bottom-nav .nav-item:hover svg {
+  opacity: 0.95 !important;
+}
+
+.bottom-nav .nav-item:active {
+  transform: scale(0.95) !important;
+}
+
+.bottom-nav .nav-item.active {
+  flex: 1 1 0 !important;
+  transform: none !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+.bottom-nav .nav-item.active svg {
+  opacity: 1 !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Light theme support for redesigned home screen */
+html[data-theme="light"] #homeView .home-quick-pill {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .home-filter-pills {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .home-filter-pill {
+  color: rgba(15, 23, 42, 0.65);
+}
+
+html[data-theme="light"] .home-filter-pill.active {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .bottom-nav {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .bottom-nav .nav-item {
+  color: rgba(15, 23, 42, 0.56) !important;
+}
+
+html[data-theme="light"] .bottom-nav .nav-item:hover {
+  color: #0f172a !important;
+  background: rgba(15, 23, 42, 0.05) !important;
+}
+
+html[data-theme="light"] .bottom-nav .nav-item.active {
+  color: #ffffff !important;
+}
+
+/* ===== Premium Profile Screen Redesign (BuyPin-inspired) ===== */
+#profileView {
+  padding-bottom: 110px;
+}
+
+.profile-hero-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  margin-bottom: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(145deg, rgba(22, 30, 58, 0.92) 0%, rgba(14, 21, 41, 0.95) 100%);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.profile-hero-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -25%;
+  width: 65%;
+  height: 150%;
+  background: radial-gradient(circle, rgba(79, 70, 229, 0.28) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+#profileView .profile-header {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 16px !important;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 14px !important;
+}
+
+#profileView .profile-avatar {
+  width: 58px !important;
+  height: 58px !important;
+  border: 2px solid rgba(99, 102, 241, 0.85) !important;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16), 0 8px 20px rgba(37, 99, 235, 0.28) !important;
+}
+
+#profileView .profile-info h3 {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.3px !important;
+  margin: 0 0 3px !important;
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+#profileView .profile-info p {
+  font-size: 13px !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.profile-meta-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profile-meta-box {
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-meta-box span {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.profile-meta-box strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-section-block {
+  margin-bottom: 18px;
+}
+
+.profile-section-label {
+  display: block;
+  margin: 0 0 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.profile-lang-segmented {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.profile-lang-segmented .lang-button {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 38px !important;
+  padding: 9px 10px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease !important;
+  white-space: nowrap;
+}
+
+.profile-lang-segmented .lang-button:hover {
+  color: #ffffff !important;
+}
+
+.profile-lang-segmented .lang-button.active {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.36) !important;
+}
+
+.profile-menu-card {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.9) 0%, rgba(13, 19, 38, 0.94) 100%);
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+#profileView .profile-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  transform: none !important;
+}
+
+#profileView .profile-menu-item.hidden {
+  display: none !important;
+}
+
+#profileView .profile-menu-item:last-child {
+  border-bottom: none !important;
+}
+
+#profileView .profile-menu-item::before,
+#profileView .profile-menu-item::after {
+  display: none !important;
+}
+
+.profile-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-menu-left strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 2px;
+}
+
+.profile-menu-left p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 0;
+}
+
+.profile-menu-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.profile-menu-icon.theme {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.profile-menu-icon.admin {
+  background: rgba(99, 102, 241, 0.18);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+
+.profile-menu-icon.logout {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+}
+
+.profile-action-pill {
+  padding: 8px 16px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.profile-action-pill:active {
+  transform: scale(0.96);
+}
+
+.profile-action-pill.primary {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.32) !important;
+}
+
+.profile-action-pill.danger {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+}
+
+/* Light theme support for Profile Screen */
+html[data-theme="light"] .profile-hero-card,
+html[data-theme="light"] .profile-menu-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] #profileView .profile-header,
+html[data-theme="light"] #profileView .profile-menu-item {
+  border-color: rgba(15, 23, 42, 0.07) !important;
+}
+
+html[data-theme="light"] #profileView .profile-info h3,
+html[data-theme="light"] .profile-meta-box strong,
+html[data-theme="light"] .profile-menu-left strong {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+html[data-theme="light"] #profileView .profile-info p,
+html[data-theme="light"] .profile-meta-box span,
+html[data-theme="light"] .profile-section-label,
+html[data-theme="light"] .profile-menu-left p {
+  color: rgba(15, 23, 42, 0.58) !important;
+}
+
+html[data-theme="light"] .profile-meta-box,
+html[data-theme="light"] .profile-lang-segmented {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .profile-lang-segmented .lang-button {
+  color: rgba(15, 23, 42, 0.65) !important;
+}
+
+html[data-theme="light"] .profile-lang-segmented .lang-button.active {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .profile-action-pill.danger {
+  color: #dc2626 !important;
+}
+
+/* ===== Home Balance Card Compact Single-Action Layout ===== */
+#homeView .home-balance-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#homeView .home-balance-top .home-balance-amount {
+  margin-bottom: 0 !important;
+}
+
+#homeView .home-deposit-single {
+  flex-shrink: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+}
+
+@media (max-width: 380px) {
+  #homeView .home-balance-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #homeView .home-deposit-single {
+    width: 100%;
+  }
+}
+
+/* ===== Profile Services Menu Rows (BuyPin Xizmatlar style) ===== */
+#profileView .profile-menu-link {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 160ms ease !important;
+}
+
+#profileView .profile-menu-link:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+#profileView .profile-menu-link:active {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.profile-menu-icon.referral {
+  background: rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #c4b5fd;
+}
+
+.profile-menu-icon.promo {
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+.profile-menu-icon.support {
+  background: rgba(14, 165, 233, 0.18);
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  color: #7dd3fc;
+}
+
+.profile-menu-chevron {
+  font-size: 22px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.38);
+  flex-shrink: 0;
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+#profileView .profile-menu-link:hover .profile-menu-chevron {
+  color: rgba(255, 255, 255, 0.8);
+  transform: translateX(2px);
+}
+
+html[data-theme="light"] #profileView .profile-menu-link:hover {
+  background: rgba(15, 23, 42, 0.035) !important;
+}
+
+html[data-theme="light"] .profile-menu-chevron {
+  color: rgba(15, 23, 42, 0.35);
+}
+
+/* ===== Category Tile Corner Badges (Global / SNG / AVTO) ===== */
+.category-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.category-badge.global {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(79, 70, 229, 0.92));
+  border: 1px solid rgba(147, 197, 253, 0.45);
+}
+
+.category-badge.sng {
+  background: linear-gradient(135deg, rgba(234, 88, 12, 0.92), rgba(220, 38, 38, 0.92));
+  border: 1px solid rgba(253, 186, 116, 0.45);
+}
+
+.category-badge.auto {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.92));
+  border: 1px solid rgba(167, 243, 208, 0.45);
+}
+
+.profile-menu-icon.install {
+  background: rgba(37, 99, 235, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #93c5fd;
+}
+
+/* ===== Unified Balance View (#balanceView) ===== */
+#balanceView {
+  padding-bottom: 110px;
+}
+
+#balanceView .section-head h2,
+#ordersView .section-head h2,
+#catalogView .section-head h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  margin: 0 0 2px;
+}
+
+#balanceView .section-head p,
+#ordersView .section-head p,
+#catalogView .section-head p {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.58);
+  margin: 0;
+}
+
+#balanceView .balance-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 18px !important;
+  margin: 14px 0 22px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 58%, #6d28d9 100%) !important;
+  box-shadow: 0 16px 38px rgba(59, 130, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+#balanceView .balance-card::before {
+  content: '';
+  position: absolute;
+  top: -45%;
+  right: -18%;
+  width: 60%;
+  height: 150%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+#balanceView .balance-amount {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+#balanceView .balance-amount span:first-child {
+  font-size: 28px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+#balanceView .balance-currency {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+#balanceView #balanceDepositOpen {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 16px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(12px);
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+#balanceView #balanceDepositOpen:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+
+@media (max-width: 380px) {
+  #balanceView .balance-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #balanceView #balanceDepositOpen {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+/* ===== Unified History View (#ordersView) & Transaction Rows ===== */
+#ordersView {
+  padding-bottom: 110px;
+}
+
+#ordersView .history-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  margin: 14px 0 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+#ordersView .history-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#ordersView .history-tab {
+  flex-shrink: 0;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+#ordersView .history-tab.active {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.34) !important;
+}
+
+#balanceView .history,
+#ordersView .history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#balanceView .history-row,
+#ordersView .history-row {
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.88) 0%, rgba(13, 19, 38, 0.92) 100%) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22) !important;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+#balanceView .history-row:hover,
+#ordersView .history-row:hover {
+  border-color: rgba(99, 102, 241, 0.38) !important;
+  transform: translateY(-1px);
+}
+
+/* ===== Unified Catalog View (#catalogView) ===== */
+#catalogView {
+  padding-bottom: 110px;
+}
+
+#catalogView .check-panel {
+  padding: 16px !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.9) 0%, rgba(13, 19, 38, 0.94) 100%) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25) !important;
+}
+
+#catalogView .check-fields input {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+#catalogView #checkTarget {
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.32) !important;
+}
+
+#catalogView .product-card {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.9) 0%, rgba(13, 19, 38, 0.94) 100%) !important;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+#catalogView .product-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.5) !important;
+  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.22) !important;
+}
+
+/* ===== Unified Referral Screen (#referralScreen) ===== */
+#referralScreen .ref-hero {
+  border-radius: 22px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 58%, #6d28d9 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 16px 38px rgba(59, 130, 246, 0.28) !important;
+}
+
+#referralScreen .ref-history-card,
+#referralScreen .ref-code-card {
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.9) 0%, rgba(13, 19, 38, 0.94) 100%) !important;
+}
+
+#referralScreen .ref-share-btn {
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.34) !important;
+}
+
+/* Light theme polish for Balance / History / Catalog / Referral */
+html[data-theme="light"] #ordersView .history-tabs {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] #ordersView .history-tab {
+  color: rgba(15, 23, 42, 0.62) !important;
+}
+
+html[data-theme="light"] #ordersView .history-tab.active {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] #balanceView .history-row,
+html[data-theme="light"] #ordersView .history-row,
+html[data-theme="light"] #catalogView .check-panel,
+html[data-theme="light"] #catalogView .product-card,
+html[data-theme="light"] #referralScreen .ref-history-card,
+html[data-theme="light"] #referralScreen .ref-code-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07) !important;
+}
+
+html[data-theme="light"] #balanceView .section-head p,
+html[data-theme="light"] #ordersView .section-head p,
+html[data-theme="light"] #catalogView .section-head p {
+  color: rgba(15, 23, 42, 0.6);
+}
+
+/* ===== BuyPin-style Game Detail View (#gameView) ===== */
+#gameView {
+  --game-accent: #4f46e5;
+  --game-accent-glow: rgba(79, 70, 229, 0.28);
+  padding-bottom: 120px !important;
+}
+
+/* Remove transform containing block so position: fixed buy button stays pinned to viewport */
+#gameView.active {
+  transform: none !important;
+}
+
+#gameView[data-game="mlbb"] {
+  --game-accent: #3b82f6;
+  --game-accent-glow: rgba(59, 130, 246, 0.3);
+}
+
+#gameView[data-game="pubg"] {
+  --game-accent: #f59e0b;
+  --game-accent-glow: rgba(245, 158, 11, 0.26);
+}
+
+#gameView[data-game="freefire"] {
+  --game-accent: #ef4444;
+  --game-accent-glow: rgba(239, 68, 68, 0.28);
+}
+
+#gameView[data-game="arenabreakout"] {
+  --game-accent: #d97706;
+  --game-accent-glow: rgba(217, 119, 6, 0.26);
+}
+
+#gameView[data-game="stars"] {
+  --game-accent: #0ea5e9;
+  --game-accent-glow: rgba(14, 165, 233, 0.3);
+}
+
+#gameView[data-game="premium"] {
+  --game-accent: #a855f7;
+  --game-accent-glow: rgba(168, 85, 247, 0.32);
+}
+
+#gameView[data-game="standoff2"] {
+  --game-accent: #dc2626;
+  --game-accent-glow: rgba(220, 38, 38, 0.28);
+}
+
+/* Top bar: circular back button + balance pill */
+#gameView .game-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 6px 0 14px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+#gameView .game-header .header-icon {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  padding: 0 !important;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+#gameView .game-header .header-icon:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+#gameView .game-header .header-icon:active {
+  transform: scale(0.94);
+}
+
+.game-balance-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(12px);
+}
+
+/* Hero Game Card */
+#gameView .game-card {
+  position: relative;
+  overflow: hidden;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  margin-bottom: 14px !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.92) 0%, rgba(13, 19, 38, 0.96) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28) !important;
+}
+
+#gameView .game-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -15%;
+  width: 60%;
+  height: 180%;
+  background: radial-gradient(circle, var(--game-accent-glow) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+#gameView .game-icon {
+  position: relative;
+  z-index: 1;
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 20px var(--game-accent-glow) !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+#gameView .game-icon img,
+#gameView .game-icon .category-icon-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 15px !important;
+  display: block !important;
+}
+
+#gameView .game-info {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1;
+}
+
+#gameView .game-info h2 {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.2px !important;
+  color: #ffffff !important;
+  margin: 0 0 3px !important;
+}
+
+#gameView .game-info p {
+  font-size: 12px !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  margin: 0 0 6px !important;
+}
+
+#gameView .game-currency {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #93c5fd !important;
+}
+
+#gameView .game-currency svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+/* ID Check Card */
+#gameView .id-check-card {
+  padding: 16px !important;
+  margin-bottom: 16px !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.9) 0%, rgba(13, 19, 38, 0.94) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24) !important;
+}
+
+#gameView .id-check-card label {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.55px !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+#gameView .id-check-card input {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  padding: 11px 14px !important;
+  font-size: 13.5px !important;
+  color: #ffffff !important;
+}
+
+#gameView .id-check-card input:focus {
+  border-color: var(--game-accent) !important;
+  box-shadow: 0 0 0 3px var(--game-accent-glow) !important;
+}
+
+#gameView .id-check-card button[type="button"],
+#gameView .id-check-card .primary {
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.32) !important;
+}
+
+/* Section title & Region/Market chips */
+#gameView .region-section {
+  margin: 4px 0 12px !important;
+}
+
+#gameView .region-section .section-title {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.7px !important;
+  color: rgba(255, 255, 255, 0.52) !important;
+  margin: 0 0 10px 4px !important;
+}
+
+#gameView .region-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+}
+
+#gameView .region-chip {
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.76) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: all 160ms ease !important;
+}
+
+#gameView .region-chip.active {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.36) !important;
+}
+
+/* 2-Column BuyPin Product Cards */
+#gameView #gameProducts.product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  padding-bottom: 110px !important;
+}
+
+#gameView #gameProducts .product-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 11px !important;
+  min-height: 66px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.9) 0%, rgba(13, 19, 38, 0.94) 100%) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease !important;
+}
+
+#gameView #gameProducts .product-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(99, 102, 241, 0.45) !important;
+}
+
+#gameView #gameProducts .product-card:active {
+  transform: scale(0.98);
+}
+
+#gameView #gameProducts .product-card.is-hit {
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  background: linear-gradient(145deg, rgba(46, 33, 18, 0.72) 0%, rgba(20, 22, 38, 0.95) 100%) !important;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.16) !important;
+}
+
+#gameView #gameProducts .product-card.selected {
+  border-color: #3b82f6 !important;
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.28) 0%, rgba(30, 41, 82, 0.95) 100%) !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35), 0 10px 24px rgba(59, 130, 246, 0.28) !important;
+}
+
+#gameView #gameProducts .product-card.selected::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #60a5fa;
+  box-shadow: 0 0 8px #60a5fa;
+}
+
+#gameView #gameProducts .hit-badge {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.4px !important;
+  line-height: 1.2 !important;
+}
+
+#gameView #gameProducts .product-icon {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  border-radius: 10px !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 19px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+#gameView #gameProducts .product-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#gameView #gameProducts .product-card strong {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#gameView #gameProducts .product-bottom {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#gameView #gameProducts .product-bottom span {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #93c5fd !important;
+  font-variant-numeric: tabular-nums;
+}
+
+#gameView #gameProducts .product-card.is-hit .product-bottom span {
+  color: #fcd34d !important;
+}
+
+/* Floating Bottom Buy Button */
+#gameView .buy-button-container {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
+  transform: translateX(-50%) !important;
+  width: min(448px, calc(100% - 28px)) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  z-index: 40 !important;
+}
+
+#gameView #buyButton {
+  width: 100% !important;
+  padding: 15px 20px !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 14px 32px rgba(59, 130, 246, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  cursor: pointer;
+  transition: transform 150ms ease, opacity 150ms ease, filter 150ms ease !important;
+}
+
+#gameView #buyButton:disabled {
+  opacity: 0.55 !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25) !important;
+  cursor: not-allowed;
+}
+
+#gameView #buyButton:not(:disabled):active {
+  transform: scale(0.98) !important;
+}
+
+/* Light Theme support for #gameView */
+html[data-theme="light"] #gameView .game-header .header-icon,
+html[data-theme="light"] .game-balance-pill {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #gameView .game-card,
+html[data-theme="light"] #gameView .id-check-card,
+html[data-theme="light"] #gameView #gameProducts .product-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07) !important;
+}
+
+html[data-theme="light"] #gameView .game-info h2,
+html[data-theme="light"] #gameView #gameProducts .product-card strong,
+html[data-theme="light"] #gameView .id-check-card input {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #gameView .game-info p,
+html[data-theme="light"] #gameView .region-section .section-title,
+html[data-theme="light"] #gameView .id-check-card label {
+  color: rgba(15, 23, 42, 0.58) !important;
+}
+
+html[data-theme="light"] #gameView .region-chip {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #gameView .region-chip.active {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] #gameView #gameProducts .product-bottom span {
+  color: #2563eb !important;
+}
+
+/* ===== Exact BuyPin Game Page Refinement (#gameView v2) ===== */
+#gameView .id-check-card .input-row,
+#gameView .id-check-card .server-row,
+#gameView .id-check-card .form-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+#gameView .id-check-card .form-input,
+#gameView .id-check-card input {
+  border-radius: 999px !important;
+  padding: 11px 16px !important;
+  min-height: 44px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#gameView .id-check-card .check-button,
+#gameView .id-check-card button[id*="check"],
+#gameView .id-check-card button[type="button"] {
+  border-radius: 999px !important;
+  min-height: 44px !important;
+  padding: 0 20px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: #25339f !important;
+  background-image: linear-gradient(135deg, #2563eb 0%, #3730a3 100%) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  border: none !important;
+}
+
+#gameView #gameProducts .product-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 26px !important;
+  overflow: visible !important;
+}
+
+#gameView #gameProducts .product-icon-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+
+#gameView #gameProducts .product-card {
+  padding: 10px 10px !important;
+  min-height: 62px !important;
+  gap: 9px !important;
+  border-radius: 14px !important;
+  align-items: center !important;
+  overflow: hidden !important;
+}
+
+#gameView #gameProducts .product-card.is-hit .product-meta {
+  padding-right: 30px !important;
+}
+
+#gameView #gameProducts .hit-badge {
+  top: 5px !important;
+  right: 5px !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  font-size: 8.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.35px !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%) !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4) !important;
+}
+
+#gameView #gameProducts .product-card strong {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  color: #f8fafc !important;
+}
+
+#gameView #gameProducts .product-bottom span {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #60a5fa !important;
+}
+
+#gameView #gameProducts .product-card.is-hit .product-bottom span {
+  color: #fbbf24 !important;
+}
+
+#gameView .buy-button-container {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 0 !important;
+  transform: translateX(-50%) !important;
+  width: min(480px, 100%) !important;
+  padding: 16px 14px max(14px, env(safe-area-inset-bottom, 14px)) !important;
+  margin: 0 !important;
+  background: linear-gradient(180deg, rgba(7, 21, 43, 0) 0%, rgba(7, 21, 43, 0.88) 40%, rgba(7, 21, 43, 0.98) 100%) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  z-index: 60 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme="light"] #gameView .buy-button-container {
+  background: linear-gradient(180deg, rgba(241, 245, 249, 0) 0%, rgba(241, 245, 249, 0.9) 40%, rgba(241, 245, 249, 0.98) 100%) !important;
+}
+
+/* ===== Telegram Stars Custom Calculator Card (BuyPin style) ===== */
+.stars-calc-card {
+  margin: 0 0 18px;
+}
+
+.stars-calc-card.hidden {
+  display: none !important;
+}
+
+.stars-calc-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+  margin: 0 0 8px 4px;
+}
+
+.stars-calc-box {
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, rgba(20, 28, 52, 0.92) 0%, rgba(13, 19, 38, 0.96) 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+}
+
+.stars-calc-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 8px;
+}
+
+.stars-calc-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.045);
+  margin-bottom: 10px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.stars-calc-input-row:focus-within {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+.stars-calc-input-row input {
+  flex: 1;
+  min-width: 0;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 0 !important;
+  box-shadow: none !important;
+}
+
+.stars-calc-star {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.stars-calc-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.035);
+  margin-bottom: 12px;
+}
+
+.stars-calc-price-row span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.stars-calc-price-row strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #60a5fa;
+  font-variant-numeric: tabular-nums;
+}
+
+.stars-calc-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.stars-quick-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.stars-quick-chip:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.stars-quick-chip.active {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(14, 165, 233, 0.35);
+}
+
+.stars-calc-meta p {
+  margin: 4px 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.stars-calc-meta .stars-calc-accent {
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+html[data-theme="light"] .stars-calc-box {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="light"] .stars-calc-input-row,
+html[data-theme="light"] .stars-calc-price-row,
+html[data-theme="light"] .stars-quick-chip {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .stars-calc-input-row input {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .stars-calc-heading,
+html[data-theme="light"] .stars-calc-label,
+html[data-theme="light"] .stars-calc-price-row span,
+html[data-theme="light"] .stars-calc-meta p {
+  color: rgba(15, 23, 42, 0.6);
+}
+
+/* ===== Admin Panel Premium Blue-Indigo Glass Theme ===== */
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 150ms ease;
+}
+
+.admin-icon-btn:hover {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.45);
+  color: #ffffff;
+}
+
+.admin-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.admin-icon-btn.is-spinning svg {
+  animation: adminSpin 0.6s linear infinite;
+}
+
+@keyframes adminSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+#adminView .admin-header {
+  background: linear-gradient(145deg, rgba(19, 28, 54, 0.92) 0%, rgba(12, 19, 38, 0.96) 100%) !important;
+  border-color: rgba(59, 130, 246, 0.18) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  overflow: hidden;
+}
+
+#adminView .admin-header-icon {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.36) !important;
+}
+
+#adminView .admin-back-btn {
+  border-radius: 12px !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+#adminView .admin-back-btn:hover {
+  background: rgba(59, 130, 246, 0.18) !important;
+  border-color: rgba(96, 165, 250, 0.45) !important;
+  color: #ffffff !important;
+}
+
+body.admin-open #adminView .admin-tabbar-wrap {
+  background: linear-gradient(160deg, rgba(17, 25, 48, 0.94) 0%, rgba(11, 17, 34, 0.96) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#adminView .admin-tab-btn {
+  border-radius: 12px !important;
+  color: rgba(255, 255, 255, 0.64) !important;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease !important;
+}
+
+#adminView .admin-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+#adminView .admin-tab-btn.active {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+#adminView .stat-card,
+#adminView .stats-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(145deg, rgba(20, 29, 54, 0.92) 0%, rgba(12, 19, 38, 0.96) 100%) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24) !important;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+#adminView .stat-card::before,
+#adminView .stats-card::before {
+  content: '';
+  position: absolute;
+  top: -55%;
+  right: -30%;
+  width: 70%;
+  height: 140%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+#adminView .stat-card:hover,
+#adminView .stats-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.42) !important;
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.18) !important;
+}
+
+#adminView .stat-card .stat-value,
+#adminView .stats-value {
+  font-variant-numeric: tabular-nums;
+  color: #ffffff !important;
+}
+
+#adminView .stats-icon {
+  background: rgba(59, 130, 246, 0.16) !important;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+}
+
+#adminView .admin-row,
+#adminView .admin-form,
+#adminView .bulk-actions,
+#adminView .payment-methods-section {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(145deg, rgba(19, 27, 50, 0.9) 0%, rgba(12, 18, 36, 0.95) 100%) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2) !important;
+}
+
+#adminView .admin-row:hover {
+  border-color: rgba(59, 130, 246, 0.34) !important;
+}
+
+#adminView .admin-filters select,
+#adminView .admin-filters input,
+#adminView .admin-form input,
+#adminView .admin-form select,
+#adminView .admin-form textarea {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+#adminView .admin-filters select:focus,
+#adminView .admin-filters input:focus,
+#adminView .admin-form input:focus,
+#adminView .admin-form select:focus,
+#adminView .admin-form textarea:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
+}
+
+#adminView button.primary {
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.3) !important;
+}
+
+#adminView .ghost {
+  border-radius: 10px !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+#adminView .ghost:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Light theme polish for Admin Panel */
+html[data-theme="light"] #adminView .admin-header,
+html[data-theme="light"] body.admin-open #adminView .admin-tabbar-wrap,
+html[data-theme="light"] #adminView .stat-card,
+html[data-theme="light"] #adminView .stats-card,
+html[data-theme="light"] #adminView .admin-row,
+html[data-theme="light"] #adminView .admin-form,
+html[data-theme="light"] #adminView .bulk-actions,
+html[data-theme="light"] #adminView .payment-methods-section {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07) !important;
+}
+
+html[data-theme="light"] #adminView .admin-tab-btn,
+html[data-theme="light"] #adminView .admin-icon-btn {
+  color: rgba(15, 23, 42, 0.72) !important;
+}
+
+html[data-theme="light"] #adminView .admin-icon-btn {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] #adminView .admin-tab-btn.active {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] #adminView .stat-card .stat-value,
+html[data-theme="light"] #adminView .stats-value {
+  color: #0f172a !important;
+}
+
+#gameView #buyButton {
+  border-radius: 999px !important;
+  min-height: 50px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #3730a3 100%) !important;
+}
+
+@media (max-width: 360px) {
+  #gameView #gameProducts .product-icon {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+  }
+  #gameView #gameProducts .product-card strong {
+    font-size: 11.5px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  #homeView .home-balance-btn {
+    font-size: 11.5px;
+    padding: 10px 8px;
+    gap: 5px;
+  }
+
+  #homeView .home-balance-amount span:first-child {
+    font-size: 26px !important;
+  }
 }

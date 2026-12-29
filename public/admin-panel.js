@@ -1,5 +1,15 @@
 /** Admin panel for Telegram WebApp (uses signed initData via api()) */
 
+// ─── Safe HTML Escaping Helper ──────────────────────────────────────────────
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ─── Toast Notification System ───────────────────────────────────────────────
 function adminToast(message, type = 'success', duration = 3000) {
   let container = document.getElementById('adminToastContainer');
@@ -115,8 +125,8 @@ function adminPrompt({ title, fields = [], confirmText = 'Saqlash' }) {
       <div style="margin-bottom: 14px;">
         <label style="display:block; font-size:12px; font-weight:600; color:rgba(255,255,255,0.5); text-transform:uppercase; margin-bottom:6px; letter-spacing:.5px;">${f.label}</label>
         ${f.type === 'textarea'
-          ? `<textarea id="apf_${i}" rows="3" placeholder="${f.placeholder || ''}" style="width:100%; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; color:#fff; font-size:14px; resize:vertical; box-sizing:border-box;">${f.value || ''}</textarea>`
-          : `<input id="apf_${i}" type="${f.type || 'text'}" placeholder="${f.placeholder || ''}" value="${f.value !== undefined ? f.value : ''}" style="width:100%; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; color:#fff; font-size:14px; box-sizing:border-box;">`
+          ? `<textarea id="apf_${i}" rows="3" placeholder="${escapeHtml(f.placeholder || '')}" style="width:100%; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; color:#fff; font-size:14px; resize:vertical; box-sizing:border-box;">${escapeHtml(f.value || '')}</textarea>`
+          : `<input id="apf_${i}" type="${escapeHtml(f.type || 'text')}" placeholder="${escapeHtml(f.placeholder || '')}" value="${f.value !== undefined ? escapeHtml(f.value) : ''}" style="width:100%; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; color:#fff; font-size:14px; box-sizing:border-box;">`
         }
       </div>
     `).join('');
@@ -203,33 +213,64 @@ export function initAdminPanel({ api, t, $, money }) {
 
   // ─── WebSocket Connection for Real-time Notifications ────────────────────────
   let ws = null;
+  let wsShouldConnect = false;
+  let wsReconnectTimer = null;
+  let revenueChartInstance = null;
+
+  function disconnectWebSocket() {
+    wsShouldConnect = false;
+    if (wsReconnectTimer) {
+      clearTimeout(wsReconnectTimer);
+      wsReconnectTimer = null;
+    }
+    if (ws) {
+      try { ws.close(); } catch (_) {}
+      ws = null;
+    }
+  }
+
   function connectWebSocket() {
+    if (!wsShouldConnect) return;
+    if (ws && ws.readyState <= 1) return;
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws/admin`;
-    ws = new WebSocket(wsUrl);
+    const tgInitData = window.Telegram?.WebApp?.initData || '';
+    const wsQuery = tgInitData ? `?initData=${encodeURIComponent(tgInitData)}` : '';
+    const wsUrl = `${protocol}//${window.location.host}/ws/admin${wsQuery}`;
+    try {
+      ws = new WebSocket(wsUrl);
+    } catch (e) {
+      console.error('WS init error', e);
+      return;
+    }
 
     ws.onmessage = (event) => {
       try {
         const { event: type, data } = JSON.parse(event.data);
         if (type === 'new_order') {
           adminToast(`🔔 Yangi buyurtma tushdi!<br>💳 ${money(data.amount, 'UZS')}`, 'info', 5000);
-          if (activeTab === 'orders' || activeTab === 'analytics') loadTab(); // Auto-refresh
+          if (activeTab === 'orders' || activeTab === 'analytics') loadTab();
         } else if (type === 'new_deposit') {
-          adminToast(`💰 Yangi depozit!<br>👤 ${data.username}<br>💳 ${money(data.amount, 'UZS')}`, 'success', 5000);
-          if (activeTab === 'deposits' || activeTab === 'analytics') loadTab(); // Auto-refresh
+          adminToast(`💰 Yangi depozit!<br>👤 ${escapeHtml(data.username)}<br>💳 ${money(data.amount, 'UZS')}`, 'success', 5000);
+          if (activeTab === 'deposits' || activeTab === 'analytics') loadTab();
         }
       } catch (e) {
         console.error('WS parse error', e);
       }
     };
 
-    ws.onclose = () => {
-      setTimeout(connectWebSocket, 5000); // Reconnect after 5 seconds
+    ws.onclose = (event) => {
+      ws = null;
+      if (!wsShouldConnect) return;
+      if (event.code === 4401 || event.code === 4403) {
+        wsShouldConnect = false;
+        return;
+      }
+      if (wsReconnectTimer) clearTimeout(wsReconnectTimer);
+      wsReconnectTimer = setTimeout(connectWebSocket, 5000);
     };
   }
   
-  // Start WebSocket when admin panel is initialized
-  connectWebSocket();
+  // WebSocket connects when admin opens the panel
 
   // ─── Tab Button Navigation ──────────────────────────────────────────────────
   // Start fetching permissions and websocket when panel opens
@@ -248,10 +289,25 @@ export function initAdminPanel({ api, t, $, money }) {
   });
 
   $('#adminBack').addEventListener('click', () => {
+    disconnectWebSocket();
+    document.body.classList.remove('admin-open');
     view.classList.remove('active');
-    document.querySelector('#profileView').classList.add('active');
+    document.querySelector('#profileView')?.classList.add('active');
     document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.view === 'profile'));
-    document.querySelector('.bottom-nav').classList.remove('hidden');
+    document.querySelector('.bottom-nav')?.classList.remove('hidden');
+    if (window.location.hash === '#admin') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  });
+
+  $('#adminRefreshBtn')?.addEventListener('click', async () => {
+    const btn = $('#adminRefreshBtn');
+    if (btn) btn.classList.add('is-spinning');
+    try {
+      await loadTab();
+    } finally {
+      setTimeout(() => btn?.classList.remove('is-spinning'), 350);
+    }
   });
 
   async function loadTab() {
@@ -273,7 +329,7 @@ export function initAdminPanel({ api, t, $, money }) {
       else if (activeTab === 'stats') await renderStats();
       else if (activeTab === 'start-config') await renderStartConfig();
     } catch (error) {
-      content.innerHTML = `<p class="check-result error">${error.message}</p>`;
+      content.innerHTML = `<p class="check-result error">${escapeHtml(error?.message || 'Xatolik yuz berdi')}</p>`;
     }
   }
 
@@ -309,17 +365,17 @@ export function initAdminPanel({ api, t, $, money }) {
           <article class="admin-row">
             <div>
               <strong>#${d.id}</strong>
-              <p>@${d.username || d.telegram_id} · ${money(d.amount, 'UZS')}</p>
+              <p>@${escapeHtml(d.username || d.telegram_id)} · ${money(d.amount, 'UZS')}</p>
               <p style="font-size: 12px; color: var(--muted);">
-                ${d.payment_method.toUpperCase()} · <span class="deposit-status ${d.status}">${d.status}</span>
+                ${escapeHtml((d.payment_method || 'manual').toUpperCase())} · <span class="deposit-status ${escapeHtml(d.status)}">${escapeHtml(d.status)}</span>
               </p>
               ${d.order_id ? `<p style="font-size:12px;color:var(--accent);">Order ID: ${d.order_id}</p>` : ''}
               ${d.unique_amount ? `<p style="font-size:12px;color:var(--accent);">Unikal summa: ${Number(d.unique_amount).toLocaleString('en-US')}</p>` : ''}
-              ${d.receipt_image ? `<a href="${d.receipt_image}" target="_blank" style="color:var(--accent);font-size:12px;">🧾 Chekni ko'rish</a>` : ''}
+              ${d.receipt_image ? `<a href="${escapeHtml(d.receipt_image)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:12px;">🧾 Chekni ko'rish</a>` : ''}
               ${d.card_info ? `<p style="font-size:11px;color:var(--muted);">${(() => { try { const p = JSON.parse(d.card_info); return p.cardNumber || d.card_info; } catch(e) { return String(d.card_info).replace(/<\/?[^>]+(>|$)/g, ''); } })()}</p>` : ''}
               <p style="font-size:11px;color:var(--muted);">${new Date(d.created_at).toLocaleString()}</p>
               ${d.expires_at ? `<p style="font-size:11px;color:var(--muted);">Tugash: ${new Date(d.expires_at).toLocaleString()}</p>` : ''}
-              ${d.cancel_reason ? `<p style="font-size:11px;color:#ef4444;">Sabab: ${d.cancel_reason}</p>` : ''}
+              ${d.cancel_reason ? `<p style="font-size:11px;color:#ef4444;">Sabab: ${escapeHtml(d.cancel_reason)}</p>` : ''}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               ${d.status === 'pending' && d.payment_method === 'manual' ? `
@@ -336,8 +392,8 @@ export function initAdminPanel({ api, t, $, money }) {
       </div>
     `;
 
-    const statusFilter = $('#depositStatusFilter');
-    const methodFilter = $('#depositMethodFilter');
+    const statusFilter = content.querySelector('#depositStatusFilter');
+    const methodFilter = content.querySelector('#depositMethodFilter');
     if (statusFilter) statusFilter.addEventListener('change', () => { setDepositFilters(statusFilter.value, methodFilter.value); loadTab(); });
     if (methodFilter) methodFilter.addEventListener('change', () => { setDepositFilters(statusFilter.value, methodFilter.value); loadTab(); });
 
@@ -436,7 +492,7 @@ export function initAdminPanel({ api, t, $, money }) {
         fields: [
           { label: 'Karta nomi (Uzcard 1, Humo 2)', placeholder: 'Uzcard 1' },
           { label: 'Karta raqami', placeholder: '8600 **** **** ****' },
-          { label: 'Karta egasi', placeholder: 'BYZEN', value: 'BYZEN' },
+          { label: 'Karta egasi', placeholder: 'MOKI', value: 'MOKI' },
           { label: 'Bank nomi', placeholder: 'Uzcard', value: 'Uzcard' },
           { label: 'Tartib raqami', type: 'number', placeholder: '0', value: '0' },
         ],
@@ -446,7 +502,7 @@ export function initAdminPanel({ api, t, $, money }) {
       try {
         await api('/admin/payment-methods', {
           method: 'POST',
-          body: JSON.stringify({ name: result[0], cardNumber: result[1], cardHolder: result[2] || 'BYZEN', bankName: result[3] || 'Uzcard', sortOrder: Number(result[4]) || 0 })
+          body: JSON.stringify({ name: result[0], cardNumber: result[1], cardHolder: result[2] || 'MOKI', bankName: result[3] || 'Uzcard', sortOrder: Number(result[4]) || 0 })
         });
         adminToast('Karta muvaffaqiyatli qo\'shildi!', 'success');
         await loadTab();
@@ -556,10 +612,10 @@ export function initAdminPanel({ api, t, $, money }) {
         ${rows.slice(0, 50).map((o) => `
           <article class="admin-row">
             <div>
-              <strong>${o.public_id}</strong>
-              <p>👤 @${o.username || o.telegram_id}</p>
-              <p>🎮 ${o.product_name} (${o.category})</p>
-              <p>💵 ${money(o.amount, o.currency)} · 📊 ${o.status}</p>
+              <strong>${escapeHtml(o.public_id)}</strong>
+              <p>👤 @${escapeHtml(o.username || o.telegram_id)}</p>
+              <p>🎮 ${escapeHtml(o.product_name)} (${escapeHtml(o.category)})</p>
+              <p>💵 ${money(o.amount, o.currency)} · 📊 ${escapeHtml(o.status)}</p>
               <p>📅 ${new Date(o.created_at).toLocaleString('uz-UZ')}</p>
             </div>
             <div class="button-group">
@@ -573,24 +629,28 @@ export function initAdminPanel({ api, t, $, money }) {
 
     content.querySelector('#orderStatusFilter')?.addEventListener('change', async (e) => {
       const status = e.target.value;
-      const url = status ? `/admin/orders?status=${status}` : '/admin/orders';
-      const filteredRows = await api(url);
-      content.querySelector('.admin-list').innerHTML = filteredRows.slice(0, 50).map((o) => `
-        <article class="admin-row">
-          <div>
-            <strong>${o.public_id}</strong>
-            <p>👤 @${o.username || o.telegram_id}</p>
-            <p>🎮 ${o.product_name} (${o.category})</p>
-            <p>💵 ${money(o.amount, o.currency)} · 📊 ${o.status}</p>
-            <p>📅 ${new Date(o.created_at).toLocaleString('uz-UZ')}</p>
-          </div>
-          <div class="button-group">
-            <button class="ghost small" data-set-status="${o.id}">Status</button>
-            ${o.status === 'success' ? `<button class="ghost small danger" data-refund="${o.id}">Refund</button>` : ''}
-          </div>
-        </article>
-      `).join('');
-      attachOrderEventListeners(filteredRows);
+      const url = status ? `/admin/orders?status=${encodeURIComponent(status)}` : '/admin/orders';
+      try {
+        const filteredRows = await api(url);
+        content.querySelector('.admin-list').innerHTML = filteredRows.slice(0, 50).map((o) => `
+          <article class="admin-row">
+            <div>
+              <strong>${escapeHtml(o.public_id)}</strong>
+              <p>👤 @${escapeHtml(o.username || o.telegram_id)}</p>
+              <p>🎮 ${escapeHtml(o.product_name)} (${escapeHtml(o.category)})</p>
+              <p>💵 ${money(o.amount, o.currency)} · 📊 ${escapeHtml(o.status)}</p>
+              <p>📅 ${new Date(o.created_at).toLocaleString('uz-UZ')}</p>
+            </div>
+            <div class="button-group">
+              <button class="ghost small" data-set-status="${o.id}">Status</button>
+              ${o.status === 'success' ? `<button class="ghost small danger" data-refund="${o.id}">Refund</button>` : ''}
+            </div>
+          </article>
+        `).join('') || `<p class="empty">Buyurtmalar yo'q</p>`;
+        attachOrderEventListeners(filteredRows);
+      } catch (err) {
+        adminToast(err?.message || 'Buyurtmalarni yuklashda xatolik', 'error');
+      }
     });
 
     attachOrderEventListeners(rows);
@@ -958,7 +1018,7 @@ export function initAdminPanel({ api, t, $, money }) {
         ${rows.map((c) => `
           <article class="admin-row">
             <div>
-              <strong>${c.icon} ${c.name}</strong>
+              <strong>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</strong>
               <p>ID: ${c.id} · Tartib: ${c.sort_order}</p>
               <p style="color:var(--accent);">Ustama: +${c.markup_percent || 0}%</p>
               <span class="status ${c.active ? 'active' : 'inactive'}">${c.active ? 'Faol' : 'Nofaol'}</span>
@@ -969,7 +1029,7 @@ export function initAdminPanel({ api, t, $, money }) {
               <button class="ghost small" data-upload-category="${c.id}">Rasm Yuklash</button>
               <button class="ghost small" data-sort-category="${c.id}">Tartib</button>
               <button class="ghost small" data-toggle-category="${c.id}" data-active="${c.active ? '0' : '1'}">
-                ${c.active ? "O'chirish" : 'Yoqish'}
+                ${c.active ? 'Nofaol' : 'Yoqish'}
               </button>
               <button class="ghost small danger" data-delete-category="${c.id}">O'chirish</button>
             </div>
@@ -980,13 +1040,17 @@ export function initAdminPanel({ api, t, $, money }) {
 
     content.querySelectorAll('[data-toggle-category]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await api(`/admin/categories/${btn.dataset.toggleCategory}/active`, {
-          method: 'PATCH',
-          body: JSON.stringify({ active: btn.dataset.active === '1' })
-        });
-        if (window.refreshCategories) await window.refreshCategories();
-        adminToast('Kategoriya holati o\'zgartirildi', 'info');
-        await loadTab();
+        try {
+          await api(`/admin/categories/${btn.dataset.toggleCategory}/active`, {
+            method: 'PATCH',
+            body: JSON.stringify({ active: btn.dataset.active === '1' })
+          });
+          if (window.refreshCategories) await window.refreshCategories();
+          adminToast("Kategoriya holati o'zgartirildi", 'info');
+          await loadTab();
+        } catch (err) {
+          adminToast(err?.message || 'Xatolik yuz berdi', 'error');
+        }
       });
     });
 
@@ -999,6 +1063,7 @@ export function initAdminPanel({ api, t, $, money }) {
         fileInput.style.display = 'none';
         fileInput.addEventListener('change', async (e) => {
           const file = e.target.files[0];
+          fileInput.remove();
           if (!file) return;
           const reader = new FileReader();
           reader.onload = async (event) => {
@@ -1018,7 +1083,6 @@ export function initAdminPanel({ api, t, $, money }) {
         });
         document.body.appendChild(fileInput);
         fileInput.click();
-        document.body.removeChild(fileInput);
       });
     });
 
@@ -1191,7 +1255,7 @@ export function initAdminPanel({ api, t, $, money }) {
         ${rows.map((p) => `
           <article class="admin-row">
             <div>
-              <strong>${p.code}</strong> <span style="font-size:11px; padding:2px 6px; background:var(--bg-secondary); border-radius:4px;">${p.type === 'discount' ? 'Chegirma %' : 'Balans'}</span>
+              <strong>${escapeHtml(p.code)}</strong> <span style="font-size:11px; padding:2px 6px; background:var(--bg-secondary); border-radius:4px;">${p.type === 'discount' ? 'Chegirma %' : 'Balans'}</span>
               <p>${p.type === 'discount' ? `${p.discount_percent}% chegirma (Min: ${money(p.min_order_amount)})` : money(p.amount)}</p>
               <p style="font-size:12px; color:var(--muted);">Ishlatildi: ${p.redeemed_count}/${p.max_redemptions || '∞'}</p>
             </div>
@@ -1385,10 +1449,10 @@ export function initAdminPanel({ api, t, $, money }) {
           <article class="admin-row">
             <div class="row-checkbox"><input type="checkbox" class="user-checkbox" data-user-id="${u.id}" /></div>
             <div class="row-content">
-              <strong>@${u.username || u.telegram_id}</strong>
-              <p>💰 ${money(u.balance)} · 📋 ${u.referral_code || 'N/A'}</p>
+              <strong>@${escapeHtml(u.username || u.telegram_id)}</strong>
+              <p>💰 ${money(u.balance)} · 📋 ${escapeHtml(u.referral_code || 'N/A')}</p>
               <p>📅 ${new Date(u.created_at).toLocaleString('uz-UZ')}</p>
-              ${u.banned ? `<p class="status inactive">🚫 BANNED: ${u.ban_reason || "Sabab ko'rsatilmagan"}</p>` : ''}
+              ${u.banned ? `<p class="status inactive">🚫 BANNED: ${escapeHtml(u.ban_reason || "Sabab ko'rsatilmagan")}</p>` : ''}
             </div>
             <div class="button-group">
               <button class="ghost small" data-edit-balance="${u.id}">Balans</button>
@@ -1421,10 +1485,10 @@ export function initAdminPanel({ api, t, $, money }) {
           <article class="admin-row">
             <div class="row-checkbox"><input type="checkbox" class="user-checkbox" data-user-id="${u.id}" /></div>
             <div class="row-content">
-              <strong>@${u.username || u.telegram_id}</strong>
-              <p>💰 ${money(u.balance)} · 📋 ${u.referral_code || 'N/A'}</p>
+              <strong>@${escapeHtml(u.username || u.telegram_id)}</strong>
+              <p>💰 ${money(u.balance)} · 📋 ${escapeHtml(u.referral_code || 'N/A')}</p>
               <p>📅 ${new Date(u.created_at).toLocaleString('uz-UZ')}</p>
-              ${u.banned ? `<p class="status inactive">🚫 BANNED: ${u.ban_reason || "Sabab ko'rsatilmagan"}</p>` : ''}
+              ${u.banned ? `<p class="status inactive">🚫 BANNED: ${escapeHtml(u.ban_reason || "Sabab ko'rsatilmagan")}</p>` : ''}
             </div>
             <div class="button-group">
               <button class="ghost small" data-edit-balance="${u.id}">Balans</button>
@@ -1434,8 +1498,9 @@ export function initAdminPanel({ api, t, $, money }) {
             </div>
           </article>
         `).join('');
-        const userCheckboxes = content.querySelectorAll('.user-checkbox');
-        userCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkButtons));
+        if (selectAllCheckbox) selectAllCheckbox.checked = false;
+        content.querySelectorAll('.user-checkbox').forEach(cb => cb.addEventListener('change', updateBulkButtons));
+        updateBulkButtons();
         attachUserEventListeners(searchResults);
       } catch (err) {
         adminToast(err.message, 'error');
@@ -1456,7 +1521,11 @@ export function initAdminPanel({ api, t, $, money }) {
         if (status === 'banned') params.append('bannedOnly', 'true');
         if (startDate) params.append('startDate', startDate);
         if (endDate) params.append('endDate', endDate);
-        const response = await fetch(`/api/admin/export/users?${params.toString()}`);
+        const headers = {};
+        const tgInitData = window.Telegram?.WebApp?.initData || '';
+        if (tgInitData) headers['x-telegram-init-data'] = tgInitData;
+        const response = await fetch(`/api/admin/export/users?${params.toString()}`, { credentials: 'same-origin', headers });
+        if (!response.ok) throw new Error('Eksport qilishda xatolik');
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1480,13 +1549,13 @@ export function initAdminPanel({ api, t, $, money }) {
 
     function updateBulkButtons() {
       const selectedCount = content.querySelectorAll('.user-checkbox:checked').length;
-      bulkButtons.ban.disabled = selectedCount === 0;
-      bulkButtons.unban.disabled = selectedCount === 0;
-      bulkButtons.delete.disabled = selectedCount === 0;
+      if (bulkButtons.ban) bulkButtons.ban.disabled = selectedCount === 0;
+      if (bulkButtons.unban) bulkButtons.unban.disabled = selectedCount === 0;
+      if (bulkButtons.delete) bulkButtons.delete.disabled = selectedCount === 0;
     }
 
     selectAllCheckbox?.addEventListener('change', (e) => {
-      userCheckboxes.forEach(cb => cb.checked = e.target.checked);
+      content.querySelectorAll('.user-checkbox').forEach(cb => { cb.checked = e.target.checked; });
       updateBulkButtons();
     });
     userCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkButtons));
@@ -1687,7 +1756,54 @@ export function initAdminPanel({ api, t, $, money }) {
         <button type="submit" class="primary">Save Configuration</button>
       </form>
       <p id="adminStartConfigResult" class="check-result"></p>
-    `;
+      `;
+    const form = content.querySelector('#adminStartConfigForm');
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          await api('/admin/start-config', {
+            method: 'PUT',
+            body: JSON.stringify({
+              welcome_text: fd.get('welcome_text'),
+              channel_url: fd.get('channel_url'),
+              channel_button_text: fd.get('channel_button_text'),
+              primary_button_text: fd.get('primary_button_text')
+            })
+          });
+          adminToast('Sozlamalar saqlandi!', 'success');
+          await loadTab();
+        } catch (err) {
+          adminToast(err.message, 'error');
+        }
+      });
+
+      const uploadBtn = content.querySelector('#uploadImageButton');
+      const fileInput = content.querySelector('#startImageUpload');
+      if (uploadBtn && fileInput) {
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (event) => {
+            try {
+              await api('/admin/start-config', {
+                method: 'PUT',
+                body: JSON.stringify({ image_url: event.target.result })
+              });
+              adminToast('Rasm muvaffaqiyatli yuklandi!', 'success');
+              await loadTab();
+            } catch (err) {
+              adminToast('Rasm yuklashda xatolik: ' + err.message, 'error');
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    }
   }
 
   // ─── Payment Methods ─────────────────────────────────────────────────────────
@@ -1828,8 +1944,8 @@ export function initAdminPanel({ api, t, $, money }) {
       <div class="admin-list">
         ${Object.entries(settings).map(([key, value]) => `
           <article class="admin-row">
-            <div><strong>${key}</strong><p>${value}</p></div>
-            <button class="ghost small" data-edit-setting="${key}">Tahrirlash</button>
+            <div><strong>${escapeHtml(key)}</strong><p>${escapeHtml(value)}</p></div>
+            <button class="ghost small" data-edit-setting="${escapeHtml(key)}">Tahrirlash</button>
           </article>
         `).join('')}
       </div>
@@ -1891,25 +2007,36 @@ export function initAdminPanel({ api, t, $, money }) {
   // ─── Logs ────────────────────────────────────────────────────────────────────
   async function renderLogs() {
     const serverLogs = await api('/admin/logs');
-    const browserLogs = JSON.parse(localStorage.getItem('browserConsoleLogs') || '[]');
+    let browserLogs = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('browserConsoleLogs') || '[]');
+      if (Array.isArray(parsed)) browserLogs = parsed;
+    } catch (_) {
+      browserLogs = [];
+    }
+    const toTs = (v) => {
+      const n = new Date(v).getTime();
+      return Number.isFinite(n) ? n : 0;
+    };
     const allLogs = [
-      ...serverLogs.map(log => ({ ...log, source: 'SERVER', timestamp: new Date(log.created_at).getTime(), type: log.action?.toLowerCase() || 'info' })),
-      ...browserLogs.map(log => ({ ...log, source: 'BROWSER', timestamp: new Date(log.timestamp).getTime(), action: log.type.toUpperCase(), entity_type: log.source || 'APP', admin_telegram_id: 'N/A' }))
+      ...(Array.isArray(serverLogs) ? serverLogs : []).map(log => ({ ...log, source: 'SERVER', timestamp: toTs(log.created_at), type: String(log.action || 'info').toLowerCase() })),
+      ...browserLogs.map(log => ({ ...log, source: 'BROWSER', timestamp: toTs(log.timestamp), action: String(log.type || 'info').toUpperCase(), entity_type: log.source || 'APP', admin_telegram_id: 'N/A' }))
     ].sort((a, b) => b.timestamp - a.timestamp);
 
     content.innerHTML = `
       <h3 class="admin-section-title">Loglar (${allLogs.length})</h3>
-      <div style="background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;line-height:1.6;max-height:500px;overflow-y:auto;">
+      <div class="admin-logs-terminal">
         ${allLogs.map(log => {
-          const timestamp = new Date(log.timestamp).toLocaleString('uz-UZ', { day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit' });
-          const action = log.action || log.type || 'UNKNOWN';
-          const details = log.details || log.message || '';
+          const timestamp = log.timestamp ? new Date(log.timestamp).toLocaleString('uz-UZ', { day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit' }) : '--';
+          const action = String(log.action || log.type || 'UNKNOWN');
+          const details = typeof log.details === 'object' && log.details !== null ? JSON.stringify(log.details) : String(log.details || log.message || '');
           const source = log.source === 'SERVER' ? '[SRV]' : '[WEB]';
+          const actionLower = action.toLowerCase();
           let color = '#3498db';
-          if (action.includes('error') || action.includes('DELETE')) color = '#e74c3c';
-          else if (action.includes('warn') || action.includes('UPDATE')) color = '#f39c12';
-          else if (action.includes('success') || action.includes('CREATE')) color = '#2ecc71';
-          return `<div style="color:#888;margin-bottom:4px;"><span style="color:#666;">${timestamp}</span> <span style="color:#888;">${source}</span> <span style="color:${color};font-weight:bold;">${action}</span> <span style="color:#ccc;">${details || ''}</span></div>`;
+          if (actionLower.includes('error') || action.includes('DELETE')) color = '#e74c3c';
+          else if (actionLower.includes('warn') || action.includes('UPDATE')) color = '#f39c12';
+          else if (actionLower.includes('success') || action.includes('CREATE')) color = '#2ecc71';
+          return `<div class="admin-log-line"><span style="color:#666;">${escapeHtml(timestamp)}</span> <span style="color:#888;">${source}</span> <span style="color:${color};font-weight:bold;">${escapeHtml(action)}</span> <span style="color:#ccc;">${escapeHtml(details)}</span></div>`;
         }).join('') || '<div style="color:#666;">Loglar yo\'q</div>'}
       </div>
     `;
@@ -1980,9 +2107,19 @@ export function initAdminPanel({ api, t, $, money }) {
 
     // Render chart
     try {
+      if (typeof Chart === 'undefined') {
+        console.warn('Chart.js yuklanmadi');
+        return;
+      }
       const chartData = await api('/admin/stats/chart');
-      const ctx = document.getElementById('revenueChart').getContext('2d');
-      new Chart(ctx, {
+      const canvas = document.getElementById('revenueChart');
+      if (!canvas) return;
+      if (revenueChartInstance) {
+        revenueChartInstance.destroy();
+        revenueChartInstance = null;
+      }
+      const ctx = canvas.getContext('2d');
+      revenueChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
           labels: chartData.map(d => {
@@ -2022,15 +2159,22 @@ export function initAdminPanel({ api, t, $, money }) {
 
   return {
     open() {
+      document.body.classList.add('admin-open');
       if (!isInitialized) {
         loadPermissions();
         isInitialized = true;
       }
+      wsShouldConnect = true;
+      connectWebSocket();
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
       view.classList.add('active');
       document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
-      document.querySelector('.bottom-nav').classList.add('hidden');
+      document.querySelector('.bottom-nav')?.classList.add('hidden');
       setActiveTab('analytics');
     }
   };
 }
+
+
+
+

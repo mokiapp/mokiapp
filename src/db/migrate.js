@@ -1,4 +1,5 @@
 import { db, closeDb } from './connection.js';
+import { env } from '../config/env.js';
 
 async function hasTable(name) {
   return db.schema.hasTable(name);
@@ -356,7 +357,7 @@ export async function migrate() {
     
     // Insert default configuration
     await db('start_config').insert({
-      welcome_text: 'Welcome to Byzen.\nBuy products quickly and conveniently through our Mini App.',
+      welcome_text: 'Welcome to MOKI.\nBuy products quickly and conveniently through our bot.',
       channel_button_text: '📢 Yangiliklar kanali',
       primary_button_text: '🛍 Xaridni boshlash'
     });
@@ -388,6 +389,7 @@ export async function migrate() {
       table.string('order_id'); // AutoPayCard order ID
       table.decimal('amount', 15, 2).notNullable();
       table.decimal('unique_amount', 15, 2); // For auto payments
+      table.string('currency', 10).defaultTo('UZS');
       table.string('payment_method', 50).notNullable(); // 'manual' or 'auto'
       table.string('status', 50).notNullable().defaultTo('pending'); // 'pending', 'paid', 'cancelled', 'failed', 'expired'
       table.text('receipt_image'); // Receipt image URL for manual payments
@@ -427,7 +429,8 @@ export async function migrate() {
       { name: 'cancelled_at', sql: 'ALTER TABLE deposits ADD COLUMN cancelled_at TIMESTAMP' },
       { name: 'expires_at', sql: 'ALTER TABLE deposits ADD COLUMN expires_at TIMESTAMP' },
       { name: 'cancelled_by', sql: 'ALTER TABLE deposits ADD COLUMN cancelled_by INTEGER' },
-      { name: 'cancel_reason', sql: 'ALTER TABLE deposits ADD COLUMN cancel_reason TEXT' }
+      { name: 'cancel_reason', sql: 'ALTER TABLE deposits ADD COLUMN cancel_reason TEXT' },
+      { name: 'currency', sql: "ALTER TABLE deposits ADD COLUMN currency VARCHAR(10) DEFAULT 'UZS'" }
     ];
 
     for (const column of columnsToAdd) {
@@ -645,56 +648,6 @@ export async function migrate() {
     });
   }
 
-  // Create deposits table
-  const hasDeposits = await db.schema.hasTable('deposits');
-  if (!hasDeposits) {
-    await db.schema.createTable('deposits', (table) => {
-      table.increments('id').primary();
-      table.integer('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
-      table.string('order_id'); // AutoPayCard order ID
-      table.decimal('amount', 15, 2).notNullable();
-      table.decimal('unique_amount', 15, 2); // For auto payments
-      table.string('payment_method', 50).notNullable(); // 'manual' or 'auto'
-      table.string('status', 50).notNullable().defaultTo('pending'); // 'pending', 'paid', 'cancelled', 'failed', 'expired'
-      table.text('receipt_image'); // Receipt image URL for manual payments
-      table.text('card_info'); // Card information shown to user
-      table.string('transaction_id'); // External transaction ID for auto payments
-      table.text('notes'); // Admin notes
-      table.timestamp('paid_at');
-      table.timestamp('cancelled_at');
-      table.timestamp('expires_at'); // For auto payments expiration
-      table.integer('cancelled_by').references('id').inTable('admins').onDelete('SET NULL');
-      table.text('cancel_reason');
-      table.timestamps(true, true);
-
-      table.index('user_id');
-      table.index('status');
-      table.index('payment_method');
-      table.index('created_at');
-      table.index(['user_id', 'status']);
-      table.index('unique_amount');
-      table.index('order_id');
-      table.index('expires_at');
-    });
-  } else {
-    // Add order_id and expires_at columns if they don't exist
-    const hasOrderId = await db.schema.hasColumn('deposits', 'order_id');
-    if (!hasOrderId) {
-      await db.schema.alterTable('deposits', table => {
-        table.string('order_id');
-        table.index('order_id');
-      });
-    }
-    
-    const hasExpiresAt = await db.schema.hasColumn('deposits', 'expires_at');
-    if (!hasExpiresAt) {
-      await db.schema.alterTable('deposits', table => {
-        table.timestamp('expires_at');
-        table.index('expires_at');
-      });
-    }
-  }
-
   // Performance indexes are already handled inside createTable blocks with table.index()
 
   // ─── Markup % for categories ──────────────────────────────────────────────
@@ -734,8 +687,64 @@ export async function migrate() {
     });
     console.log('Added promo_code to orders');
   }
-}
+  // Add image_url to categories
+  if (await hasTable('categories') && !(await db.schema.hasColumn('categories', 'image_url'))) {
+    await db.schema.alterTable('categories', (table) => {
+      table.text('image_url');
+    });
+    console.log('Added image_url to categories');
+  }
 
+  // Ensure image_url is TEXT (Base64 can exceed 255 chars)
+  if (env.dbClient === 'pg' && await hasTable('categories') && (await db.schema.hasColumn('categories', 'image_url'))) {
+    await db.raw('ALTER TABLE categories ALTER COLUMN image_url TYPE TEXT');
+    console.log('Altered image_url to TEXT in categories');
+  }
+
+  // One-time magic login tokens for external browser authentication
+  if (!(await hasTable('magic_login_tokens'))) {
+    await db.schema.createTable('magic_login_tokens', (table) => {
+      table.increments('id').primary();
+      table.string('token_hash', 64).notNullable().unique();
+      table.integer('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
+      table.string('telegram_id').notNullable();
+      table.string('chat_id');
+      table.integer('message_id');
+      table.string('redirect_to').notNullable().defaultTo('/app');
+      table.bigInteger('expires_at_ms').notNullable();
+      table.bigInteger('used_at_ms');
+      table.timestamp('created_at').defaultTo(db.fn.now());
+
+      table.index('token_hash');
+      table.index('user_id');
+      table.index('expires_at_ms');
+    });
+  }
+
+  // Persistent browser sessions created via magic login links
+  if (!(await hasTable('user_sessions'))) {
+    await db.schema.createTable('user_sessions', (table) => {
+      table.increments('id').primary();
+      table.string('token_hash', 64).notNullable().unique();
+      table.integer('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
+      table.bigInteger('expires_at_ms').notNullable();
+      table.bigInteger('revoked_at_ms');
+      table.timestamp('last_used_at').defaultTo(db.fn.now());
+      table.timestamp('created_at').defaultTo(db.fn.now());
+
+      table.index('token_hash');
+      table.index('user_id');
+      table.index('expires_at_ms');
+    });
+  }
+
+  // Ensure users.last_name exists so full Telegram names (first + last) are stored
+  if ((await hasTable('users')) && !(await db.schema.hasColumn('users', 'last_name'))) {
+    await db.schema.alterTable('users', (table) => {
+      table.string('last_name');
+    });
+  }
+}
 
 if (process.argv[1]?.endsWith('migrate.js')) {
   migrate()
@@ -749,4 +758,11 @@ if (process.argv[1]?.endsWith('migrate.js')) {
       process.exit(1);
     });
 }
+
+
+
+
+
+
+
 

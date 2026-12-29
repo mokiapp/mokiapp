@@ -29,5 +29,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3000/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
 
-# Start the application (migrate first, then start server)
-CMD ["sh", "-c", "node src/db/migrate.js && node src/index.js"]
+# Start the application
+# NOTE: Migration runs automatically inside src/index.js via await migrate()
+CMD ["node", "src/index.js"]

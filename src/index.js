@@ -23,13 +23,21 @@ const app = createServer(bot);
 app.use('/api', manualPaymentRouter(bot));
 
 const server = app.listen(env.port, () => {
-  console.log(`ByZen Bot API running on http://localhost:${env.port}`);
+  console.log(`MOKI Bot API running on http://localhost:${env.port}`);
 });
 
 initWebSocketServer(server);
 
 await bot.launch();
 console.log('Telegram bot started');
+
+// Switch the bot menu button from legacy Mini App to command menu (non-fatal if offline)
+bot.telegram.setChatMenuButton({ menu_button: { type: 'commands' } }).catch(() => {});
+bot.telegram.setMyCommands([
+  { command: 'start', description: 'Botni boshlash' },
+  { command: 'login', description: 'Saytga kirish havolasini olish' },
+  { command: 'admin', description: 'Admin panel' }
+]).catch(() => {});
 
 const syncTimer = setInterval(() => {
   syncOpenOrders().catch((error) => console.error('Order sync failed', error));

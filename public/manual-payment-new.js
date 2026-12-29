@@ -550,11 +550,16 @@
       formData.append('amount', state.amount);
       formData.append('receipt_image', state.receiptFile);
 
+      const headers = {};
+      const tgInitData = getInitData();
+      if (tgInitData) {
+        headers['x-telegram-init-data'] = tgInitData;
+      }
+
       const response = await fetch('/api/manual-deposit', {
         method: 'POST',
-        headers: {
-          'x-telegram-init-data': getInitData()
-        },
+        credentials: 'same-origin',
+        headers,
         body: formData
       });
 

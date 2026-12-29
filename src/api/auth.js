@@ -3,6 +3,43 @@ import { env, isConfiguredAdmin } from '../config/env.js';
 import { db } from '../db/connection.js';
 import { ensureUser } from '../services/users.js';
 import { getAdminPermissions } from '../services/roles.js';
+import { getSessionUser, parseCookies, SESSION_COOKIE_NAME } from '../services/magicAuth.js';
+
+export async function authenticateRequest(req) {
+  const cookies = parseCookies(req.headers?.cookie);
+  const rawSessionToken = cookies[SESSION_COOKIE_NAME];
+  if (rawSessionToken) {
+    const sessionAuth = await getSessionUser(rawSessionToken);
+    if (sessionAuth?.user) {
+      const { user, session } = sessionAuth;
+      return {
+        user,
+        session,
+        authMethod: 'session',
+        telegramUser: {
+          id: Number(user.telegram_id),
+          username: user.username || undefined,
+          first_name: user.first_name || undefined,
+          last_name: user.last_name || undefined
+        }
+      };
+    }
+  }
+
+  const initData = req.header?.('x-telegram-init-data') || req.headers?.['x-telegram-init-data'] || req.query?.initData;
+  if (!initData) return null;
+
+  const parsed = verifyTelegramInitData(initData);
+  if (!parsed?.user) return null;
+
+  const user = await ensureUser(parsed.user);
+  return {
+    user,
+    session: null,
+    authMethod: 'telegram',
+    telegramUser: parsed.user
+  };
+}
 
 export function requireAdminApi(req, res, next) {
   if (!env.adminApiToken) return res.status(500).json({ error: 'ADMIN_API_TOKEN is not configured' });
@@ -13,45 +50,51 @@ export function requireAdminApi(req, res, next) {
 }
 
 export async function requireTelegramWebApp(req, res, next) {
-  const initData = req.header('x-telegram-init-data') || req.query.initData;
-  if (!initData) return res.status(401).json({ error: 'Missing Telegram init data' });
+  try {
+    const auth = await authenticateRequest(req);
+    if (!auth?.user) {
+      return res.status(401).json({ error: 'Avtorizatsiyadan o\'tilmadi. Bot orqali saytga kiring.' });
+    }
 
-  const parsed = verifyTelegramInitData(initData);
-  if (!parsed?.user) return res.status(401).json({ error: 'Invalid Telegram init data' });
-
-  req.telegramUser = parsed.user;
-  req.user = await ensureUser(parsed.user);
-  return next();
+    req.telegramUser = auth.telegramUser;
+    req.user = auth.user;
+    req.authMethod = auth.authMethod;
+    req.sessionRecord = auth.session;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 }
 
 export async function requireAdminWebApp(req, res, next) {
   try {
-    const initData = req.header('x-telegram-init-data') || req.query.initData;
-    if (!initData) return res.status(401).json({ error: 'Missing Telegram init data' });
+    const auth = await authenticateRequest(req);
+    if (!auth?.user) {
+      return res.status(401).json({ error: 'Avtorizatsiyadan o\'tilmadi. Bot orqali saytga kiring.' });
+    }
 
-    const parsed = verifyTelegramInitData(initData);
-    if (!parsed?.user) return res.status(401).json({ error: 'Invalid Telegram init data' });
-
-    req.telegramUser = parsed.user;
-    req.user = await ensureUser(parsed.user);
+    req.telegramUser = auth.telegramUser;
+    req.user = auth.user;
+    req.authMethod = auth.authMethod;
+    req.sessionRecord = auth.session;
 
     const telegramId = String(req.user.telegram_id);
     const dbAdmin = await db('admins').where({ telegram_id: telegramId }).first();
-    
+
     if (!isConfiguredAdmin(req.user.telegram_id) && !dbAdmin) {
       return res.status(403).json({ error: 'Admin only' });
     }
-    
+
     req.adminRecord = dbAdmin;
     req.isAdmin = true;
-    
+
     // Fetch permissions
     if (isConfiguredAdmin(req.user.telegram_id)) {
       req.adminPermissions = ['*']; // Super admin has all permissions
     } else {
       req.adminPermissions = await getAdminPermissions(dbAdmin.id);
     }
-    
+
     return next();
   } catch (error) {
     console.error('Admin auth error:', error);

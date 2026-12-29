@@ -307,7 +307,7 @@ export async function getCardInfo(paymentMethod) {
     const { getSetting } = await import('./settings.js');
     
     const cardNumber = await getSetting(`card_${paymentMethod}_number`);
-    const cardHolder = await getSetting(`card_${paymentMethod}_holder`) || 'BYZEN';
+    const cardHolder = await getSetting(`card_${paymentMethod}_holder`) || 'MOKI';
     const bank = await getSetting(`card_${paymentMethod}_bank`) || (paymentMethod === 'manual' ? 'Uzcard' : 'Humo');
     
     if (cardNumber) {
@@ -326,7 +326,7 @@ export async function getCardInfo(paymentMethod) {
     // For AutoPayCard, we only have last4 from env, so return a placeholder
     return {
       cardNumber: `**** ${env.autopaycard.cardLast4}`,
-      cardHolder: 'BYZEN',
+      cardHolder: 'MOKI',
       bank: 'Humo'
     };
   }
@@ -335,12 +335,12 @@ export async function getCardInfo(paymentMethod) {
   const defaultCardInfo = {
     manual: {
       cardNumber: '8600 1234 5678 9012',
-      cardHolder: 'BYZEN',
+      cardHolder: 'MOKI',
       bank: 'Uzcard'
     },
     auto: {
       cardNumber: '9860 1234 5678 9012',
-      cardHolder: 'BYZEN',
+      cardHolder: 'MOKI',
       bank: 'Humo'
     }
   };
@@ -359,7 +359,7 @@ export async function updateCardInfo(paymentMethod, cardInfo) {
     const { setSetting } = await import('./settings.js');
     
     await setSetting(`card_${paymentMethod}_number`, cardInfo.cardNumber);
-    await setSetting(`card_${paymentMethod}_holder`, cardInfo.cardHolder || 'BYZEN');
+    await setSetting(`card_${paymentMethod}_holder`, cardInfo.cardHolder || 'MOKI');
     await setSetting(`card_${paymentMethod}_bank`, cardInfo.bank || (paymentMethod === 'manual' ? 'Uzcard' : 'Humo'));
   } catch (error) {
     console.error('Failed to update card info in settings:', error);

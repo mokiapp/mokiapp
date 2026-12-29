@@ -1,9 +1,12 @@
 {
-  "name": "byzen-bot",
+  "name": "moki-bot",
   "version": "1.0.0",
   "description": "Production-ready Telegram top-up bot for games, Stars, Premium, and donation services.",
   "type": "module",
   "main": "src/index.js",
+  "engines": {
+    "node": ">=20.0.0 <23.0.0"
+  },
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
@@ -15,7 +18,7 @@
     "lint:fix": "eslint src/ public/ --fix",
     "format": "prettier --write \"src/**/*.js\" \"public/**/*.js\"",
     "format:check": "prettier --check \"src/**/*.js\" \"public/**/*.js\"",
-    "test": "jest",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
   },

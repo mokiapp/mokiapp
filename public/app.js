@@ -12,10 +12,10 @@ tg?.expand();
 (async () => {
   try {
     const initDataStr = window.Telegram?.WebApp?.initData || '';
+    const maintHeaders = initDataStr ? { 'x-telegram-init-data': initDataStr } : {};
     const maint = await fetch('/api/settings/maintenance_mode', {
-      headers: {
-        'x-telegram-init-data': initDataStr
-      }
+      credentials: 'same-origin',
+      headers: maintHeaders
     }).then(r => r.json()).catch(() => null);
     if (maint && (maint.value === 'true' || maint.value === true)) {
       document.body.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px;text-align:center;background:#07152B;color:#fff">
@@ -27,7 +27,7 @@ tg?.expand();
   } catch(e) { /* ignore */ }
 })();
 
-  tg?.enableClosingConfirmation();
+  // tg?.enableClosingConfirmation(); // Removed to allow smooth closing without warning
 
 const initData = tg?.initData || '';
 
@@ -130,36 +130,49 @@ let mlbbMarkets = [];
 let checkedTargets = {};
 let me = null;
 let isAdmin = false;
+let authMethod = null;
+let authChecked = false;
+let appConfig = { adminUsername: '', botUsername: '' };
 let lang = localStorage.getItem('byzen_lang') || 'uz';
 let theme = localStorage.getItem('byzen_theme') || 'dark';
 let adminPanel = null;
 let currentHistoryFilter = 'all';
 
-// Fallback categories (used if API fails)
+// Default fallback categories
+const DEFAULT_CATEGORIES = [
+  { id: 'mlbb', icon: '🎮', title: { uz: 'Mobile Legends', ru: 'Mobile Legends' }, hint: { uz: 'Mobile Legends', ru: 'Mobile Legends' }, image_url: null },
+  { id: 'pubg', icon: '⚡', title: { uz: 'PUBG Mobile', ru: 'PUBG Mobile' }, hint: { uz: 'PUBG Mobile', ru: 'PUBG Mobile' }, image_url: null },
+  { id: 'freefire', icon: '☄', title: { uz: 'Free Fire', ru: 'Free Fire' }, hint: { uz: 'Free Fire', ru: 'Free Fire' }, image_url: null },
+  { id: 'standoff2', icon: '🔫', title: { uz: 'Standoff 2', ru: 'Standoff 2' }, hint: { uz: 'Standoff 2', ru: 'Standoff 2' }, image_url: null },
+  { id: 'stars', icon: '✨', title: { uz: 'Telegram Stars', ru: 'Telegram Stars' }, hint: { uz: 'Telegram Stars', ru: 'Telegram Stars' }, image_url: null },
+  { id: 'premium', icon: '💠', title: { uz: 'Premium', ru: 'Premium' }, hint: { uz: 'Premium', ru: 'Premium' }, image_url: null }
+];
 
-
-let categories = [];
+let categories = [...DEFAULT_CATEGORIES];
 
 // Fetch categories from API
 async function fetchCategories() {
   try {
     const response = await api('/categories?v=' + Date.now());
-    if (response && response.length > 0) {
-      categories = response.map(cat => ({
-        id: cat.id,
-        icon: cat.icon,
-        title: { uz: cat.name, ru: cat.name },
-        hint: { uz: cat.name, ru: cat.name },
-        image_url: cat.image_url || null
-      }));
-      //console.log('Categories fetched from API:', categories);
-    } else {
-      //console.log('No categories from API, using fallback');
-      categories = [];
+    if (response && Array.isArray(response) && response.length > 0) {
+      categories = response.map(cat => {
+        const displayName = cat.name || cat.label || cat.id;
+        return {
+          id: cat.id,
+          icon: cat.icon || '🎮',
+          title: { uz: displayName, ru: displayName },
+          hint: { uz: displayName, ru: displayName },
+          image_url: cat.image_url || null
+        };
+      });
+    } else if (!categories || categories.length === 0) {
+      categories = [...DEFAULT_CATEGORIES];
     }
   } catch (error) {
-    console.error('Failed to fetch categories, using fallback:', error);
-    categories = [];
+    console.warn('Failed to fetch categories, using fallback:', error);
+    if (!categories || categories.length === 0) {
+      categories = [...DEFAULT_CATEGORIES];
+    }
   }
 }
 
@@ -168,7 +181,6 @@ window.refreshCategories = async function() {
   await fetchCategories();
   renderCategories();
 };
-
 const i18n = {
   uz: {
     title: "O'yin va Telegram top-up",
@@ -203,7 +215,33 @@ const i18n = {
     buy: 'Sotib olish',
     package: 'paket',
     noOrders: "Hali buyurtmalar yo'q.",
-    telegramOnly: 'Telegram ichida oching',
+    telegramOnly: 'Kirish uchun Telegram botdan havola oling',
+    guestBannerTitle: 'Hisobingizga kirmagansiz',
+    guestBannerDesc: "Xarid qilish va balansni ko'rish uchun Telegram bot orqali kiring.",
+    loginViaBot: 'Bot orqali kirish',
+    logoutTitle: 'Log out',
+    logoutDesc: 'Brauzer sessiyasini tugatish',
+    logout: 'Log out',
+    topUpBalance: "Hisobni to'ldirish",
+    support: "Qo'llab-quvvatlash",
+    supportDesc: "Savollar bo'yicha yordam markazi",
+    filterAll: 'Hammasi',
+    filterGames: "O'yinlar",
+    filterServices: 'Servislar',
+    depositHistory: 'Depozit tarixi',
+    joinedDate: "Ro'yxatdan o'tgan",
+    services: 'Xizmatlar',
+    settings: 'Sozlamalar',
+    installApp: "Telefon ekraniga qo'shish",
+    installAppDesc: 'Ilovadek bir bosishda oching',
+    inviteFriends: "Do'stlarni taklif qilish",
+    inviteFriendsDesc: "Do'stlaringizni taklif qilib bonus oling",
+    promoCodesTitle: 'Bonus va chegirma kodlar',
+    promoCodesDesc: 'Promo kodni faollashtirish',
+    theme: 'Mavzu',
+    themeDesc: "Qorong'u yoki yorqin rejim",
+    adminSubtitle: 'Boshqaruv markazi',
+    loginFirst: 'Avval Telegram bot orqali saytga kiring.',
     depositHint: "Summani kiriting, admin tasdiqlagandan keyin balans to'ldiriladi.",
     created: 'Yaratildi',
     orderCreated: 'Buyurtma qabul qilindi.',
@@ -253,9 +291,10 @@ const i18n = {
   ru: {
     title: 'Игровой и Telegram top-up',
     balance: 'Баланс',
+    balanceHint: 'Ваш счет и история депозитов.',
     deposit: 'Пополнить',
     promo: 'Промо',
-    orders: 'Заказы',
+    orders: 'История',
     popular: 'Популярные разделы',
     popularHint: 'Выберите услугу, затем откроются пакеты.',
     catalog: 'Каталог',
@@ -282,7 +321,33 @@ const i18n = {
     buy: 'Купить',
     package: 'пакет',
     noOrders: 'Заказов пока нет.',
-    telegramOnly: 'Откройте внутри Telegram',
+    telegramOnly: 'Для входа получите ссылку в Telegram-боте',
+    guestBannerTitle: 'Вы не вошли в аккаунт',
+    guestBannerDesc: 'Войдите через Telegram-бота для покупок и просмотра баланса.',
+    loginViaBot: 'Войти через бота',
+    logoutTitle: 'Log out',
+    logoutDesc: 'Завершить сессию в браузере',
+    logout: 'Log out',
+    topUpBalance: 'Пополнить счет',
+    support: 'Поддержка',
+    supportDesc: 'Центр помощи по вопросам',
+    filterAll: 'Все',
+    filterGames: 'Игры',
+    filterServices: 'Сервисы',
+    depositHistory: 'История депозитов',
+    joinedDate: 'Дата регистрации',
+    services: 'Сервисы',
+    settings: 'Настройки',
+    installApp: 'Добавить на экран',
+    installAppDesc: 'Открывайте как приложение в один клик',
+    inviteFriends: 'Пригласить друзей',
+    inviteFriendsDesc: 'Приглашайте друзей и получайте бонусы',
+    promoCodesTitle: 'Бонус и промокоды',
+    promoCodesDesc: 'Активация промокода',
+    theme: 'Тема',
+    themeDesc: 'Тёмный или светлый режим',
+    adminSubtitle: 'Центр управления',
+    loginFirst: 'Сначала войдите на сайт через Telegram-бота.',
     depositHint: 'Введите сумму. Баланс пополнится после подтверждения админом.',
     created: 'Создано',
     orderCreated: 'Заказ принят.',
@@ -335,7 +400,7 @@ const i18n = {
     deposit: 'Deposit',
     promo: 'Promo',
     orders: 'History',
-    popular: 'O\'yinlar',
+    popular: 'Games',
     popularHint: 'Select the service, then you will see the packages.',
     catalog: 'Catalog',
     catalogHint: 'First select a section.',
@@ -361,7 +426,33 @@ const i18n = {
     buy: 'Buy',
     package: 'package',
     noOrders: 'No orders yet.',
-    telegramOnly: 'Open inside Telegram',
+    telegramOnly: 'Get a login link from the Telegram bot',
+    guestBannerTitle: 'You are not signed in',
+    guestBannerDesc: 'Sign in via the Telegram bot to purchase and view your balance.',
+    loginViaBot: 'Sign in via bot',
+    logoutTitle: 'Log out',
+    logoutDesc: 'End browser session',
+    logout: 'Log out',
+    topUpBalance: 'Top up balance',
+    support: 'Support',
+    supportDesc: 'Help center for questions',
+    filterAll: 'All',
+    filterGames: 'Games',
+    filterServices: 'Services',
+    depositHistory: 'Deposit history',
+    joinedDate: 'Joined date',
+    services: 'Services',
+    settings: 'Settings',
+    installApp: 'Add to home screen',
+    installAppDesc: 'Open like an app in one tap',
+    inviteFriends: 'Invite friends',
+    inviteFriendsDesc: 'Invite friends and earn bonuses',
+    promoCodesTitle: 'Bonus & promo codes',
+    promoCodesDesc: 'Activate a promo code',
+    theme: 'Theme',
+    themeDesc: 'Dark or light mode',
+    adminSubtitle: 'Control center',
+    loginFirst: 'Please sign in via the Telegram bot first.',
     depositHint: 'Enter amount. Balance will be filled after admin confirmation.',
     created: 'Created',
     orderCreated: 'Order accepted.',
@@ -482,15 +573,39 @@ function parseFields(product) {
   }
 }
 
+function openExternalLink(url) {
+  if (!url) return;
+  if (tg?.initData && tg?.openTelegramLink && /^https:\/\/t\.me\//i.test(url)) {
+    tg.openTelegramLink(url);
+  } else if (tg?.initData && tg?.openLink) {
+    tg.openLink(url);
+  } else {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
+async function loadAppConfig() {
+  try {
+    const response = await fetch('/api/config', { credentials: 'same-origin' });
+    if (response.ok) {
+      appConfig = await response.json();
+    }
+  } catch (error) {
+    console.warn('Failed to load config:', error);
+  }
+}
+
 async function api(path, options = {}) {
   const baseUrl = window.location.origin; // Use current origin (localhost or tunnel)
+  const headers = {
+    'content-type': 'application/json',
+    ...(initData ? { 'x-telegram-init-data': initData } : {}),
+    ...(options.headers || {})
+  };
   const response = await fetch(`${baseUrl}/api${path}`, {
+    credentials: 'same-origin',
     ...options,
-    headers: {
-      'content-type': 'application/json',
-      'x-telegram-init-data': initData,
-      ...(options.headers || {})
-    }
+    headers
   });
   const text = await response.text();
   let data = {};
@@ -529,10 +644,12 @@ function setView(view) {
   }
   if (newView) {
     newView.classList.add("active"); 
-    if (view === "home" || view === "profile") { 
-      if (typeof tg !== "undefined" && tg?.BackButton) tg.BackButton.hide(); 
-    } else { 
-      if (typeof tg !== "undefined" && tg?.BackButton) tg.BackButton.show(); 
+    if (tg?.initData && tg?.BackButton) {
+      if (view === "home" || view === "profile") {
+        tg.BackButton.hide();
+      } else {
+        tg.BackButton.show();
+      }
     }
   }
   
@@ -590,19 +707,72 @@ function setView(view) {
 // as a global. Attaching it to window is what makes that work.
 window.setView = setView;
 
+let homeFilterInitialized = false;
+let selectedHomeFilter = 'all';
+const SERVICE_CATEGORY_IDS = new Set(['stars', 'premium', 'telegram', 'tgstars', 'tgpremium']);
+
+function initHomeFilterPills() {
+  if (homeFilterInitialized) return;
+  const wrap = document.getElementById('homeFilterPills');
+  if (!wrap) return;
+  homeFilterInitialized = true;
+  wrap.querySelectorAll('.home-filter-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedHomeFilter = btn.dataset.filter || 'all';
+      wrap.querySelectorAll('.home-filter-pill').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderCategories();
+    });
+  });
+}
+
 function renderCategories() {
-  // Render categories directly - no artificial delay needed
-  const html = categories
-    .map(
-      (category) => `
+  initHomeFilterPills();
+  const filteredCategories = categories.filter((category) => {
+    const id = String(category.id || '').toLowerCase();
+    const isService = SERVICE_CATEGORY_IDS.has(id);
+    if (selectedHomeFilter === 'games') return !isService;
+    if (selectedHomeFilter === 'services') return isService;
+    return true;
+  });
+  const categoryBadges = {
+    mlbb: { text: 'Global', cls: 'global' },
+    pubg: { text: 'Global', cls: 'global' },
+    freefire: { text: 'SNG', cls: 'sng' },
+    arenabreakout: { text: 'Global', cls: 'global' },
+    standoff2: { text: 'Global', cls: 'global' },
+    deltaforce: { text: 'Global', cls: 'global' },
+    stars: { text: 'AVTO', cls: 'auto' },
+    premium: { text: 'AVTO', cls: 'auto' }
+  };
+  const html = filteredCategories
+    .map((category) => {
+      const catId = String(category.id || '').toLowerCase();
+      const badge = categoryBadges[catId];
+      const badgeHtml = badge ? `<span class="category-badge ${badge.cls}">${badge.text}</span>` : '';
+      return `
         <button class="category-card" data-category="${category.id}">
-          <span class="category-icon">${getCategoryIcon(category.id, category.image_url)}</span>
-          <strong>${category.title[lang]}</strong>
+          <span class="category-icon">${getCategoryIcon(category.id, category.image_url)}${badgeHtml}</span>
+          <strong>${(category.title && category.title[lang]) || category.title?.uz || category.id}</strong>
         </button>
-      `
-    )
+      `;
+    })
     .join('');
   homeCategories.innerHTML = html;
+
+  // Attach CSP-safe image fallback listeners
+  homeCategories.querySelectorAll('img[data-fallback-src]').forEach((img) => {
+    img.addEventListener('error', function onErr() {
+      if (!this.dataset.fb) {
+        this.dataset.fb = '1';
+        this.src = this.dataset.fallbackSrc;
+      } else {
+        this.removeEventListener('error', onErr);
+        this.style.display = 'none';
+      }
+    });
+  });
 
   // Re-attach event listeners for category cards
   document.querySelectorAll('.category-card').forEach((card) => {
@@ -768,10 +938,29 @@ function renderProducts(categoryId) {
     idCheckContainer.style.boxShadow = '';
   }
 
+  // Set category theme attribute & live balance pill
+  const gameViewEl = document.getElementById('gameView');
+  if (gameViewEl) gameViewEl.dataset.game = String(categoryId || '').toLowerCase();
+  const gameBalancePill = document.getElementById('gameBalancePill');
+  if (gameBalancePill) {
+    gameBalancePill.textContent = me ? money(me.balance || 0, me.currency || 'UZS') : "0 so'm";
+  }
+
   // Update game icon based on category
   const gameIcon = document.querySelector('.game-icon');
   if (gameIcon && category) {
     gameIcon.innerHTML = getCategoryIcon(categoryId, category.image_url);
+    gameIcon.querySelectorAll('img[data-fallback-src]').forEach((img) => {
+      img.addEventListener('error', function onErr() {
+        if (!this.dataset.fb) {
+          this.dataset.fb = '1';
+          this.src = this.dataset.fallbackSrc;
+        } else {
+          this.removeEventListener('error', onErr);
+          this.style.display = 'none';
+        }
+      });
+    });
   }
 
   // Disable buy button initially
@@ -780,16 +969,141 @@ function renderProducts(categoryId) {
     buyButton.textContent = 'Sotib olish';
   }
 
-  // Mahsulot nomiga qarab mos ikonka tanlash (backend'da alohida maydon bo'lmasa ham ishlaydi)
-  function productIcon(name = '') {
+  // Real 3D product artwork (MLBB WebPs) + category-aware fallback icons
+  function productIcon(name = '', catId = '', isPopular = false) {
     const n = name.toLowerCase();
-    if (n.includes('weekly') || n.includes('haftalik') || n.includes('card') || n.includes('karta') || n.includes('pass')) return '📇';
-    if (n.includes('bundle') || n.includes('to\'plam') || n.includes('mega')) return '🎁';
+    const c = String(catId || '').toLowerCase();
+
+    if (c === 'mlbb') {
+      if (n.includes('twilight')) {
+        return `<img src="/img/products/twilight-pass.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+      }
+      if (n.includes('weekly') || n.includes('haftalik') || n.includes('pass') || n.includes('bundle') || n.includes('propusk')) {
+        return `<img src="/img/products/weekly-pass.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+      }
+      const firstNumMatch = n.match(/(\d+)/);
+      const num = firstNumMatch ? Number(firstNumMatch[1]) : 0;
+      const isDouble = n.includes('2x') || n.includes('x2') || n.includes('×2');
+      if (isDouble || isPopular) {
+        const src = num >= 200 ? '/img/products/diamonds-bag-x2.webp?v=1' : '/img/products/diamonds-pile-x2.webp?v=1';
+        return `<img src="${src}" alt="" class="product-icon-img" loading="lazy" />`;
+      }
+      if (num > 0 && num <= 25) {
+        return `<img src="/img/products/diamond-single.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+      }
+      if (num >= 200) {
+        return `<img src="/img/products/diamonds-pile-x2.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+      }
+      return `<img src="/img/products/diamonds-pair.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+    }
+
+    if (n.includes('weekly') || n.includes('haftalik') || n.includes('card') || n.includes('karta') || n.includes('pass') || n.includes('propusk')) return '📇';
+    if (n.includes('bundle') || n.includes("to'plam") || n.includes('mega') || n.includes('chest')) return '🎁';
     if (n.includes('skin') || n.includes('hero') || n.includes('qahramon')) return '🦸';
-    if (n.includes('uc') || n.includes('cash') || n.includes('coin') || n.includes('credit')) return '🪙';
-    if (n.includes('star') || n.includes('yulduz')) return '⭐';
-    if (n.includes('premium')) return '👑';
+    if (c === 'pubg' || n.includes('uc')) {
+      return `<img src="/img/products/pubg-uc.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+    }
+    if (c === 'premium' || n.includes('premium')) {
+      if (n.includes('12')) {
+        return `<img src="/img/products/premium-12m.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+      }
+      if (n.includes('6')) {
+        return `<img src="/img/products/premium-6m.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+      }
+      return `<img src="/img/products/premium-3m.webp?v=1" alt="" class="product-icon-img" loading="lazy" />`;
+    }
+    if (c === 'stars' || n.includes('star') || n.includes('yulduz')) return '⭐';
+    if (c === 'arenabreakout' || n.includes('cash') || n.includes('bond')) return '💵';
+    if (c === 'standoff2' || n.includes('gold') || n.includes('coin')) return '🪙';
     return '💎';
+  }
+
+  // Telegram Stars calculator card (matches BuyPin layout)
+  const starsCalcCard = document.getElementById('starsCalcCard');
+  if (starsCalcCard) {
+    if (String(categoryId || '').toLowerCase() !== 'stars') {
+      starsCalcCard.classList.add('hidden');
+      starsCalcCard.innerHTML = '';
+    } else {
+      const starPackages = products
+        .map((p) => {
+          const m = String(p.name || '').match(/(\d+)/);
+          return m ? { qty: Number(m[1]), product: p } : null;
+        })
+        .filter((item) => item && item.qty >= 10)
+        .sort((a, b) => a.qty - b.qty);
+
+      const basePkg = starPackages.find((s) => s.qty === 50) || starPackages[0];
+      const unitRate = basePkg ? Math.round(Number(basePkg.product.price) / basePkg.qty) : 192;
+      const minQty = basePkg ? basePkg.qty : 50;
+      const maxQty = starPackages.length ? Math.max(...starPackages.map((s) => s.qty)) : 5000;
+      const userBalance = Number(me?.balance || 0);
+      const maxAffordable = unitRate > 0 ? Math.floor((userBalance / unitRate) * 100) / 100 : 0;
+      const quickQtys = [50, 100, 250, 500, 1000].filter((q) => q >= minQty && q <= maxQty);
+
+      starsCalcCard.innerHTML = `
+        <div class="stars-calc-heading">IXTIYORIY SUMMA</div>
+        <div class="stars-calc-box">
+          <label class="stars-calc-label" for="starsQtyInput">Summani kiriting (⭐)</label>
+          <div class="stars-calc-input-row">
+            <input id="starsQtyInput" type="number" inputmode="numeric" min="${minQty}" max="${maxQty}" placeholder="0" autocomplete="off" />
+            <span class="stars-calc-star">⭐</span>
+          </div>
+          <div class="stars-calc-price-row">
+            <span>NARX</span>
+            <strong id="starsCalcPrice">—</strong>
+          </div>
+          <div class="stars-calc-quick">
+            ${quickQtys.map((q) => `<button type="button" class="stars-quick-chip" data-star-qty="${q}">${q} ⭐</button>`).join('')}
+          </div>
+          <div class="stars-calc-meta">
+            <p>1 ⭐ ≈ ${unitRate.toLocaleString('uz-UZ')} so'm</p>
+            <p class="stars-calc-accent">Maksimal olish mumkin: ${maxAffordable} ⭐ (${money(userBalance, 'UZS')})</p>
+            <p>Minimal summa: ${minQty} ⭐</p>
+            <p>Maksimal summa: ${maxQty} ⭐</p>
+          </div>
+        </div>
+      `;
+      starsCalcCard.classList.remove('hidden');
+
+      const qtyInput = starsCalcCard.querySelector('#starsQtyInput');
+      const priceEl = starsCalcCard.querySelector('#starsCalcPrice');
+      const quickBtns = starsCalcCard.querySelectorAll('[data-star-qty]');
+
+      const updateStarsCalc = () => {
+        const qty = Number(qtyInput?.value || 0);
+        quickBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.starQty) === qty));
+        if (!qty || qty <= 0) {
+          if (priceEl) priceEl.textContent = '—';
+          return;
+        }
+        const exact = starPackages.find((s) => s.qty === qty);
+        const estimatedPrice = exact ? Number(exact.product.price) : qty * unitRate;
+        if (priceEl) priceEl.textContent = money(estimatedPrice, 'UZS');
+
+        // Highlight & select matching product card if available
+        if (exact && productsElement) {
+          const matchingCard = productsElement.querySelector(`.product-card[data-order="${exact.product.id}"]`);
+          if (matchingCard) {
+            productsElement.querySelectorAll('.product-card.selected').forEach((el) => el.classList.remove('selected'));
+            matchingCard.classList.add('selected');
+            selectedProduct = exact.product;
+            if (buyButton) {
+              buyButton.disabled = false;
+              buyButton.textContent = `${t('buy')} - ${money(exact.product.price, exact.product.currency || 'UZS')}`;
+            }
+          }
+        }
+      };
+
+      qtyInput?.addEventListener('input', updateStarsCalc);
+      quickBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (qtyInput) qtyInput.value = btn.dataset.starQty;
+          updateStarsCalc();
+        });
+      });
+    }
   }
 
   // Render products directly - no artificial delay
@@ -798,12 +1112,14 @@ function renderProducts(categoryId) {
       products
         .map(
           (product) => `
-            <article class="product-card" data-order="${product.id}">
+            <article class="product-card ${product.is_popular ? 'is-hit' : ''}" data-order="${product.id}">
               ${product.is_popular ? `<span class="hit-badge">HIT</span>` : ''}
-              <div class="product-icon">${productIcon(product.name)}</div>
-              <strong>${product.name || 'Unknown Product'}</strong>
-              <div class="product-bottom">
-                <span>${money(product.price || 0, product.currency || 'UZS')}</span>
+              <div class="product-icon">${productIcon(product.name, categoryId, product.is_popular)}</div>
+              <div class="product-meta">
+                <strong>${product.name || 'Unknown Product'}</strong>
+                <div class="product-bottom">
+                  <span>${money(product.price || 0, product.currency || 'UZS')}</span>
+                </div>
               </div>
             </article>
           `
@@ -814,23 +1130,41 @@ function renderProducts(categoryId) {
 }
 
 function getCategoryIcon(categoryId, imageUrl = null) {
-  //console.log('=== getCategoryIcon ===');
-  //console.log('Category ID:', categoryId);
-  //console.log('Image URL:', imageUrl);
+  const catKey = String(categoryId || '').toLowerCase();
+  const localCategoryImages = {
+    mlbb: '/img/categories/mlbb.webp?v=3',
+    pubg: '/img/categories/pubg.avif?v=3',
+    freefire: '/img/categories/freefire.jpg?v=3',
+    arenabreakout: '/img/categories/arenabreakout.avif?v=3',
+    stars: '/img/categories/stars.webp?v=3',
+    premium: '/img/categories/premium.webp?v=3',
+    standoff2: '/img/categories/standoff2.jpg?v=3'
+  };
+  const localSvgCategories = new Set(['mlbb', 'pubg', 'freefire', 'arenabreakout', 'standoff2', 'deltaforce', 'stars', 'premium']);
+
+  // Prefer custom uploaded images (data URL or local /uploads/ path)
+  if (imageUrl && (imageUrl.startsWith('data:image') || imageUrl.startsWith('/uploads/'))) {
+    return `<img src="${imageUrl}" alt="${categoryId}" class="category-icon-img" />`;
+  }
+
+  // Use exact local category artwork (with SVG fallback)
+  if (localCategoryImages[catKey]) {
+    return `<img src="${localCategoryImages[catKey]}" data-fallback-src="/img/categories/${catKey}.svg" alt="${categoryId}" class="category-icon-img" />`;
+  }
 
   if (imageUrl) {
     if (imageUrl.startsWith('/')) {
-      // Local image
       return `<img src="${imageUrl}?v=10" alt="${categoryId}" class="category-icon-img" />`;
-    } else {
-      // External image, use proxy
-      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(imageUrl)}`;
-      //console.log('Using proxy URL:', proxyUrl);
-      return `<img src="${proxyUrl}" alt="${categoryId}" class="category-icon-img" />`;
     }
+    const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(imageUrl)}`;
+    const fallbackSvg = `/img/categories/${catKey}.svg`;
+    return `<img src="${proxyUrl}" data-fallback-src="${fallbackSvg}" alt="${categoryId}" class="category-icon-img" />`;
   }
 
-  //console.log('No image URL, using fallback SVG');
+  if (localSvgCategories.has(catKey)) {
+    return `<img src="/img/categories/${catKey}.svg" alt="${categoryId}" class="category-icon-img" />`;
+  }
+
   // Fallback to SVG icons
   const icons = {
     mlbb: `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -902,9 +1236,10 @@ function renderTargetCheck(categoryId) {
     if (checked) {
       const telegramUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
       const userPhoto = telegramUser?.photo_url || '';
-      const userName = telegramUser?.first_name && telegramUser?.last_name
+      const tgFallbackName = telegramUser?.first_name && telegramUser?.last_name
         ? `${telegramUser.first_name} ${telegramUser.last_name}`
-        : telegramUser?.first_name || telegramUser?.last_name || 'Telegram User';
+        : telegramUser?.first_name || telegramUser?.last_name;
+      const userName = checked.displayName || checked.nickname || tgFallbackName || 'Telegram User';
 
       formHTML = `
         <article class="verified-card telegram-verified">
@@ -1345,12 +1680,16 @@ function getStatusLabel(status) {
  * @returns {Promise<void>}
  */
 async function loadOrders() {
+  if (!me) {
+    ordersEl.innerHTML = `<p class="empty">${t('telegramOnly')}</p>`;
+    return;
+  }
   ordersEl.innerHTML = `<div class="history-loading"><div class="spinner"></div></div>`;
   try {
     // Fetch orders (game top-ups) and financial transactions in parallel
     const [orders, transactions] = await Promise.all([
-      api('/me/orders').catch(() => []),
-      api('/me/transactions').catch(() => [])
+      api('/me/orders'),
+      api('/me/transactions')
     ]);
 
     // Normalise orders
@@ -1541,20 +1880,9 @@ async function changeLanguage(newLang) {
  * Initialize theme on app load
  * @returns {Promise<void>}
  */
-async function initTheme() {
-  // First apply from localStorage (fallback)
+function initTheme() {
   const localTheme = localStorage.getItem('byzen_theme') || 'dark';
   applyTheme(localTheme);
-  
-  // Then load from backend and apply
-  try {
-    const data = await api('/me');
-    if (data && data.user && data.user.theme) {
-      applyTheme(data.user.theme);
-    }
-  } catch (error) {
-    console.error('Failed to load theme from backend:', error);
-  }
 }
 
 /**
@@ -1566,6 +1894,7 @@ async function loadMe() {
     const data = await api('/me');
     me = data.user;
     isAdmin = data.isAdmin;
+    authMethod = data.authMethod || 'telegram';
     if (me && me.lang && me.lang !== lang) {
       lang = me.lang;
       localStorage.setItem('byzen_lang', lang);
@@ -1575,6 +1904,9 @@ async function loadMe() {
     console.error('Failed to load user data:', error);
     me = null;
     isAdmin = false;
+    authMethod = null;
+  } finally {
+    authChecked = true;
   }
   renderProfile();
 }
@@ -1599,6 +1931,10 @@ async function loadProducts() {
  * @returns {Promise<void>}
  */
 async function loadBalanceTransactions() {
+  if (!me) {
+    balanceTransactions.innerHTML = `<p class="empty">${t('telegramOnly')}</p>`;
+    return;
+  }
   try {
     const transactions = await api('/me/transactions');
     balanceTransactions.innerHTML =
@@ -1617,7 +1953,7 @@ async function loadBalanceTransactions() {
         .join('') || `<p class="empty">Hali tranzaksiyalar yo'q.</p>`;
   } catch (error) {
     console.error('Failed to load balance transactions:', error);
-    balanceTransactions.innerHTML = `<p class="empty">Telegram ichida oching</p>`;
+    balanceTransactions.innerHTML = `<p class="empty">${t('telegramOnly')}</p>`;
   }
 }
 
@@ -1665,30 +2001,45 @@ async function loadMlbbMarkets() {
  * @returns {void}
  */
 function renderProfile() {
-  $('#profileTelegramId').textContent = me?.telegram_id || '-';
+  const tgUser = tg?.initDataUnsafe?.user;
+  const firstName = me?.first_name || tgUser?.first_name || '';
+  const lastName = me?.last_name || tgUser?.last_name || '';
+  const username = me?.username || tgUser?.username || '';
+
+  // Display name: show first name + last name as they are
+  const displayName = (firstName && lastName)
+    ? `${firstName} ${lastName}`
+    : (firstName || lastName || username || 'Foydalanuvchi');
+
+  // Username: use actual username or telegram id
+  const displayUsername = username
+    ? `@${username.replace(/^@/, '')}`
+    : (me?.telegram_id || tgUser?.id ? `@id${me?.telegram_id || tgUser?.id}` : '');
+
+  $('#profileDisplayName').textContent = displayName;
+  $('#profileUsername').textContent = displayUsername || '-';
+  $('#homeDisplayName').textContent = displayName;
+  $('#homeUsername').textContent = displayUsername || '';
+
+  $('#profileTelegramId').textContent = me?.telegram_id || tgUser?.id || '-';
   const profileReferral = $('#profileReferral');
   if (profileReferral) {
     profileReferral.textContent = me?.referral_code || '-';
   }
   $('#adminPanelCard').classList.toggle('hidden', !isAdmin);
+  const guestBanner = $('#guestLoginBanner');
+  if (guestBanner) {
+    guestBanner.classList.toggle('hidden', !authChecked || Boolean(me));
+  }
+  const guestBtn = $('#guestLoginBtn');
+  if (guestBtn && appConfig.botUsername) {
+    guestBtn.href = `https://t.me/${appConfig.botUsername.replace(/^@/, '')}`;
+  }
+  const logoutCard = $('#logoutCard');
+  if (logoutCard) {
+    logoutCard.classList.toggle('hidden', !(me && authMethod === 'session'));
+  }
 
-  // Update new profile fields
-  const firstName = me?.first_name || '';
-  const lastName = me?.last_name || '';
-  const username = me?.username || '';
-
-  // Display name: show first name + last name as they are
-  const displayName = (firstName && lastName) ? `${firstName} ${lastName}` : (firstName || lastName || username || 'Foydalanuvchi');
-
-  // Username: use actual username or generate one
-  const displayUsername = username || `user_${me?.telegram_id || 'unknown'}`;
-
-  $('#profileDisplayName').textContent = displayName;
-  $('#profileUsername').textContent = `@${displayUsername}`;
-  $('#homeDisplayName').textContent = displayName;
-  $('#homeUsername').textContent = `@${displayUsername}`;
-
-  // Update new profile fields
   $('#profileJoinedDate').textContent = me?.created_at ? new Date(me.created_at).toLocaleDateString('uz-UZ') : '-';
 
   $('#homeBalance').textContent = Number(me?.balance || 0).toLocaleString('en-US');
@@ -1696,34 +2047,44 @@ function renderProfile() {
   // Set profile photo from Telegram
   const profilePhoto = $('#profilePhoto');
   const avatarPlaceholder = $('.avatar-placeholder');
+  const userPhoto = tgUser?.photo_url || (me?.telegram_id ? `/api/me/avatar?u=${encodeURIComponent(me.telegram_id)}` : '');
   
-  if (tg?.initDataUnsafe?.user?.photo_url) {
-    profilePhoto.src = tg.initDataUnsafe.user.photo_url;
-    profilePhoto.style.display = 'block';
-    avatarPlaceholder.style.display = 'none';
-  } else {
-    profilePhoto.style.display = 'none';
-    avatarPlaceholder.style.display = 'grid';
+  if (profilePhoto && !profilePhoto.dataset.errWired) {
+    profilePhoto.dataset.errWired = '1';
+    profilePhoto.addEventListener('error', () => {
+      profilePhoto.style.display = 'none';
+      if (avatarPlaceholder) avatarPlaceholder.style.display = 'grid';
+    });
   }
-  
-  // Update home page profile fields
-  $('#homeDisplayName').textContent = displayName;
-  $('#homeUsername').textContent = me?.username ? `@${me.username}` : '@-';
+  if (userPhoto && profilePhoto) {
+    profilePhoto.src = userPhoto;
+    profilePhoto.style.display = 'block';
+    if (avatarPlaceholder) avatarPlaceholder.style.display = 'none';
+  } else if (profilePhoto) {
+    profilePhoto.style.display = 'none';
+    if (avatarPlaceholder) avatarPlaceholder.style.display = 'grid';
+  }
   
   // Set home profile photo from Telegram
   const homeProfilePhoto = $('#homeProfilePhoto');
   const homeAvatarPlaceholder = $('#homeView .home-avatar-placeholder');
   
-  if (tg?.initDataUnsafe?.user?.photo_url) {
-    homeProfilePhoto.src = tg.initDataUnsafe.user.photo_url;
+  if (homeProfilePhoto && !homeProfilePhoto.dataset.errWired) {
+    homeProfilePhoto.dataset.errWired = '1';
+    homeProfilePhoto.addEventListener('error', () => {
+      homeProfilePhoto.style.display = 'none';
+      if (homeAvatarPlaceholder) homeAvatarPlaceholder.style.display = 'grid';
+    });
+  }
+  if (userPhoto && homeProfilePhoto) {
+    homeProfilePhoto.src = userPhoto;
     homeProfilePhoto.style.display = 'block';
-    homeAvatarPlaceholder.style.display = 'none';
-  } else {
+    if (homeAvatarPlaceholder) homeAvatarPlaceholder.style.display = 'none';
+  } else if (homeProfilePhoto) {
     homeProfilePhoto.style.display = 'none';
-    homeAvatarPlaceholder.style.display = 'grid';
+    if (homeAvatarPlaceholder) homeAvatarPlaceholder.style.display = 'grid';
   }
 }
-
 function openOrder(productId) {
   selectedProduct = allProducts.find((product) => String(product.id) === String(productId));
   if (!selectedProduct) return;
@@ -1885,6 +2246,10 @@ if (confirmOrderBtn) confirmOrderBtn.addEventListener('click', async (event) => 
   // Buy button event listener
   if (buyButton) {
     buyButton.addEventListener('click', () => {
+      if (!me) {
+        window.toast.warning(t('loginFirst'));
+        return;
+      }
       if (selectedProduct) {
         // Check if ID is already verified
         const checked = checkedTargets[selectedProduct.category];
@@ -2095,12 +2460,32 @@ if (errorCloseButton) {
     if (adminPanel) adminPanel.open();
   });
 
+  $('#logoutBtn')?.addEventListener('click', async () => {
+    try {
+      await api('/auth/logout', { method: 'POST' });
+      me = null;
+      isAdmin = false;
+      authMethod = null;
+      stopOrderTracking();
+      renderProfile();
+      renderBalance();
+      loadOrders();
+      window.toast?.success('Sessiyadan chiqildi');
+    } catch (error) {
+      window.toast?.warning(error.message || 'Xatolik yuz berdi');
+    }
+  });
+
   $('#themeToggle').addEventListener('click', () => {
     toggleTheme();
   });
 
   // Home page action buttons
   $('#homeDepositOpen').addEventListener('click', () => {
+    if (!me) {
+      window.toast.warning(t('loginFirst'));
+      return;
+    }
     //console.log('Deposit button clicked - opening payment method dialog');
     const paymentMethodDialog = document.getElementById('paymentMethodDialog');
     if (paymentMethodDialog) {
@@ -2169,6 +2554,10 @@ if (errorCloseButton) {
   // Balance page deposit button
   if (balanceDepositOpen) {
     balanceDepositOpen.addEventListener('click', () => {
+      if (!me) {
+        window.toast.warning(t('loginFirst'));
+        return;
+      }
       //console.log('Balance deposit button clicked - opening payment method dialog');
       const paymentMethodDialog = document.getElementById('paymentMethodDialog');
       if (paymentMethodDialog) {
@@ -2191,7 +2580,7 @@ if (errorCloseButton) {
       // Generate/get referral code
       const codeResponse = await api('/referrals/generate', { method: 'POST' });
       if (codeResponse.code) {
-        const botUsername = 'byzen_wbot';
+        const botUsername = appConfig.botUsername || 'mokiapp';
         $('#referralCodeDisplay').textContent = `https://t.me/${botUsername}?start=ref_${codeResponse.code}`;
       }
       
@@ -2263,18 +2652,16 @@ if (errorCloseButton) {
   $('#shareReferralBtn').addEventListener('click', async () => {
     const code = $('#referralCodeDisplay').textContent;
     if (code && code !== 'Yuklanmoqda...' && code !== 'Xatolik') {
-      const shareText = `🎁 ByZen — O'yinlar uchun eng qulay to'lov!\n\nDo'stlaringizni taklif qiling va 1,000 so'm bonus oling!\n\n📌 Mening referral kodim: ${code}\n\n👇 Yuklab oling:`;
+      const shareText = `🎁 MOKI — O'yinlar uchun eng qulay to'lov!\n\nDo'stlaringizni taklif qiling va 1,000 so'm bonus oling!\n\n👇 Kirish:`;
       
-      if (window.Telegram && window.Telegram.WebApp) {
-        try {
-          const botUsername = 'byzen_wbot'; // Replace with your bot username
-          const shareUrl = `https://t.me/${botUsername}?start=ref_${code}`;
-          window.Telegram.WebApp.openTelegramLink(
-            `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`
-          );
-        } catch (error) {
-          console.error('Failed to share:', error);
-        }
+      try {
+        const botUsername = appConfig.botUsername || 'mokiapp';
+        const shareUrl = code.startsWith('http') ? code : `https://t.me/${botUsername}?start=ref_${code}`;
+        openExternalLink(
+          `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`
+        );
+      } catch (error) {
+        console.error('Failed to share:', error);
       }
     }
   });
@@ -2283,6 +2670,10 @@ if (errorCloseButton) {
 
   // Referral screen navigation
   $('#homeReferralOpen').addEventListener('click', () => {
+    if (!me) {
+      window.toast.warning(t('loginFirst'));
+      return;
+    }
     loadReferralScreen();
   });
 
@@ -2311,25 +2702,26 @@ if (errorCloseButton) {
   });
 
   $('#homePromoOpen').addEventListener('click', () => {
+    if (!me) {
+      window.toast.warning(t('loginFirst'));
+      return;
+    }
     promoCode.value = '';
     promoDialog.showModal();
   });
 
   $('#homeSupportOpen').addEventListener('click', async () => {
     try {
-      const response = await fetch('/api/config');
+      const response = await fetch('/api/config', { credentials: 'same-origin' });
       const config = await response.json();
-      //console.log('Config:', config);
-      
+      appConfig = { ...appConfig, ...config };
+
       if (config.adminUsername) {
-        // Remove @ symbol if present
         const username = config.adminUsername.replace('@', '');
-        //console.log('Opening chat with username:', username);
-        tg?.openTelegramLink(`https://t.me/${username}`);
+        openExternalLink(`https://t.me/${username}`);
       } else if (config.adminTelegramIds && config.adminTelegramIds.length > 0) {
-        // Use the first admin Telegram ID
         const adminId = config.adminTelegramIds[0];
-        tg?.openTelegramLink(`https://t.me/${adminId}`);
+        openExternalLink(`https://t.me/${adminId}`);
       } else {
         window.toast?.warning('Admin username not configured');
       }
@@ -2338,6 +2730,45 @@ if (errorCloseButton) {
       window.toast?.warning('Failed to open support chat');
     }
   });
+
+  $('#homeSupportOpenHome')?.addEventListener('click', () => {
+    $('#homeSupportOpen')?.click();
+  });
+
+  // PWA Service Worker registration & Install App button
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  const installAppBtn = $('#installAppBtn');
+  if (installAppBtn) {
+    const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+      installAppBtn.classList.add('hidden');
+    }
+    installAppBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        window.toast?.info("Safari menyusida «Share» → «Add to Home Screen» ni bosing");
+      } else {
+        window.toast?.info("Brauzer menyusidan «Ilovani o'rnatish» yoki «Ekranga qo'shish» ni tanlang");
+      }
+    });
+  }
 
 
 // ── Loading progress helpers ──────────────────────────────────────────────
@@ -2367,65 +2798,74 @@ function hideLoadingScreen() {
 
 // ── App initialization with real step-by-step progress ───────────────────
 async function initApp() {
-  setProgress(0);
+  initTheme();
+  setProgress(10);
+  renderProfile();
+  renderCategories();
 
-  // Safety net: force-hide after 8 seconds no matter what
+  let currentProgress = 10;
+  function addProgress(amount) {
+    currentProgress = Math.min(95, currentProgress + amount);
+    setProgress(currentProgress);
+  }
+
+  // Safety net: force-hide after 6 seconds no matter what
   const safetyTimer = setTimeout(() => {
-    console.warn('[initApp] Safety timeout — force hiding loading screen');
+    console.warn('[initApp] Safety timeout — hiding loading screen');
     hideLoadingScreen();
-  }, 8000);
+  }, 6000);
 
   const urlParams = new URLSearchParams(window.location.search);
   const tabParam = urlParams.get('tab');
 
   try {
-    // ① Theme — 20%
-    await Promise.race([
-      initTheme(),
-      new Promise((_, rej) => setTimeout(() => rej(), 2000))
-    ]).catch(() => {});
-    setProgress(20);
+    // Run all initial loaders in parallel; loadOrders waits for loadMe so session state is ready
+    const tasks = [
+      loadAppConfig().catch(() => {}),
+      loadMe()
+        .then(() => {
+          addProgress(25);
+          return loadOrders().then(() => addProgress(10));
+        })
+        .catch(e => console.warn('loadMe/loadOrders:', e)),
+      fetchCategories().then(() => {
+        renderCategories();
+        addProgress(25);
+      }).catch(e => console.warn('fetchCategories:', e)),
+      loadProducts().then(() => addProgress(20)).catch(e => console.warn('loadProducts:', e)),
+      loadMlbbMarkets().then(() => addProgress(10)).catch(e => console.warn('loadMlbbMarkets:', e))
+    ];
 
-    // ② User profile — 40%
-    await loadMe().catch(e => console.warn('loadMe:', e));
-    setProgress(40);
+    await Promise.allSettled(tasks);
 
-    // ③ Categories — 60%
-    await fetchCategories().catch(e => console.warn('fetchCategories:', e));
-    setProgress(60);
+    // Final render with loaded data
+    renderProfile();
     renderCategories();
-
-    // ④ Products — 80%
-    await loadProducts().catch(e => console.warn('loadProducts:', e));
-    setProgress(80);
-
-    // ⑤ Orders + markets — 100%
-    await Promise.allSettled([loadOrders(), loadMlbbMarkets()]);
     setProgress(100);
 
     // Background tasks (non-blocking)
-    startOrderTracking();
+    if (me) startOrderTracking();
     api('/categories').then(cats => {
       const urls = (cats || [])
         .filter(c => c.image_url)
         .map(c => `/api/proxy-image?url=${encodeURIComponent(c.image_url)}`);
       preloadImages(urls);
-      renderCategories();
     }).catch(() => {});
 
     if (tabParam === 'balance') {
       setTimeout(() => setView('balance'), 150);
+    } else if (window.location.hash === '#admin' && isAdmin && adminPanel) {
+      setTimeout(() => adminPanel.open(), 150);
     }
-
   } catch (err) {
     console.error('[initApp] Error:', err);
   } finally {
     clearTimeout(safetyTimer);
-    hideLoadingScreen();
+    setTimeout(() => {
+      hideLoadingScreen();
+    }, 250);
   }
 }
-
-// refreshAll is used by pull-to-refresh
 async function refreshAll() {
   try {
     await Promise.allSettled([loadMe(), loadMlbbMarkets(), loadProducts(), loadOrders(), fetchCategories()]);
@@ -2435,21 +2875,17 @@ async function refreshAll() {
   }
 }
 
+// Initialize admin panel before initApp so #admin deep-links work right after loadMe
+try {
+  adminPanel = initAdminPanel({ api, t, $, money });
+} catch (error) {
+  console.error('Failed to initialize admin panel:', error);
+}
+
 initApp().catch(error => {
   console.error('Fatal error in initApp:', error);
   hideLoadingScreen();
 });
-
-
-// Initialize admin panel after app initialization
-setTimeout(() => {
-  try {
-    adminPanel = initAdminPanel({ api, t, $, money });
-    //console.log('Admin panel initialized successfully');
-  } catch (error) {
-    console.error('Failed to initialize admin panel:', error);
-  }
-}, 1000);
 
 let pullStart = null;
 let pullActive = false;
@@ -2899,6 +3335,13 @@ document.querySelectorAll('.lang-button').forEach(btn => {
     if (newLang) changeLanguage(newLang);
   });
 });
+
+
+
+
+
+
+
 
 
 
